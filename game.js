@@ -15,6 +15,7 @@
   const LOGICAL_HEIGHT = 540;
 
   const mainMenuEl = document.getElementById("main-menu");
+  const storyEl = document.getElementById("story-screen");
   const instructionsEl = document.getElementById("instructions-screen");
   const levelsEl = document.getElementById("levels-screen");
   const hudEl = document.getElementById("hud-overlay");
@@ -28,6 +29,7 @@
 
   let currentScreen = "menu";
   let currentLevel = 1;
+  let pendingLevel = 1;
   let lastTime = 0;
   let elapsed = 0;
 
@@ -49,9 +51,15 @@
   function setScreen(screen) {
     currentScreen = screen;
     mainMenuEl.classList.toggle("hidden", screen !== "menu");
+    storyEl.classList.toggle("hidden", screen !== "story");
     instructionsEl.classList.toggle("hidden", screen !== "instructions");
     levelsEl.classList.toggle("hidden", screen !== "levels");
     hudEl.classList.toggle("hidden", screen !== "playing");
+  }
+
+  function openStory(level) {
+    pendingLevel = level;
+    setScreen("story");
   }
 
   function startGame(level) {
@@ -60,7 +68,9 @@
     setScreen("playing");
   }
 
-  document.getElementById("btn-start").addEventListener("click", () => startGame(1));
+  document.getElementById("btn-start").addEventListener("click", () => openStory(1));
+  document.getElementById("btn-story-continue").addEventListener("click", () => startGame(pendingLevel));
+  document.getElementById("btn-story-back").addEventListener("click", () => setScreen("menu"));
   document.getElementById("btn-instructions").addEventListener("click", () => setScreen("instructions"));
   document.getElementById("btn-instructions-back").addEventListener("click", () => setScreen("menu"));
   document.getElementById("btn-levels").addEventListener("click", () => setScreen("levels"));
@@ -70,7 +80,7 @@
   document.querySelectorAll(".level-card").forEach((card) => {
     card.addEventListener("click", () => {
       const level = Number(card.dataset.level) || 1;
-      startGame(level);
+      openStory(level);
     });
   });
 

@@ -34,6 +34,52 @@
         </nav>
       </section>
 
+      <!-- Storyline & Mission Briefing Overlay -->
+      <section id="story-screen" class="ui-overlay hidden" aria-label="Storyline and Mission Briefing">
+        <div class="panel-card story-card">
+          <p class="brand-kicker">CASE BRIEFING</p>
+          <h2>The Greenhaven Crisis</h2>
+          <p class="story-text">
+            Once-thriving rivers, coastal harbors, and forest skies around Greenhaven are suddenly under threat.
+            Unexplained chemical runoff, oil slicks, and toxic smoke have started appearing across the region.
+          </p>
+
+          <div class="mission-box">
+            <h3>Your Mission</h3>
+            <p>
+              Step into the boots of the <strong>Pollution Detective</strong>. Patrol each affected zone, gather
+              environmental samples, trace the hidden pollution sources, and restore the ecosystem's health.
+            </p>
+          </div>
+
+          <div class="story-columns">
+            <div class="story-col">
+              <h3>Gameplay Rules</h3>
+              <ul class="compact-rules">
+                <li><strong>Investigate:</strong> Move through the zone and inspect suspicious pipes, barrels, and vents.</li>
+                <li><strong>Collect Clues:</strong> Gather samples and evidence to pinpoint the pollution source.</li>
+                <li><strong>Clean Up:</strong> Neutralize all active hazards to bring pollution levels down to 0%.</li>
+              </ul>
+            </div>
+
+            <div class="story-col">
+              <h3>Keyboard Controls</h3>
+              <ul class="controls-list">
+                <li><span class="key-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Arrows</kbd></span><span>Move Detective</span></li>
+                <li><span class="key-group"><kbd>E</kbd> / <kbd>Space</kbd></span><span>Inspect &amp; Collect</span></li>
+                <li><span class="key-group"><kbd>F</kbd></span><span>Deploy Cleanup</span></li>
+                <li><span class="key-group"><kbd>Esc</kbd></span><span>Main Menu</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="story-actions">
+            <button id="btn-story-back" class="menu-btn" type="button">Back</button>
+            <button id="btn-story-continue" class="menu-btn menu-btn-primary" type="button">Continue</button>
+          </div>
+        </div>
+      </section>
+
       <!-- Instructions Overlay -->
       <section id="instructions-screen" class="ui-overlay hidden" aria-label="Instructions">
         <div class="panel-card">
