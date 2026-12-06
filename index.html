@@ -96,33 +96,23 @@
 
       <!-- Level Selection Overlay -->
       <section id="levels-screen" class="ui-overlay hidden" aria-label="Level Selection">
-        <div class="panel-card">
+        <div class="panel-card levels-panel">
           <h2>Select Investigation</h2>
-          <div class="level-grid">
-            <button class="level-card" data-level="1" type="button">
-              <span class="level-tag">Level 01</span>
-              <strong>Willow Creek</strong>
-              <span class="level-desc">Trace mysterious runoff polluting the forest stream.</span>
-            </button>
-            <button class="level-card" data-level="2" type="button">
-              <span class="level-tag">Level 02</span>
-              <strong>Harbor Docks</strong>
-              <span class="level-desc">Investigate oil slicks and coastal waste near the pier.</span>
-            </button>
-            <button class="level-card" data-level="3" type="button">
-              <span class="level-tag">Level 03</span>
-              <strong>Skyline Foundry</strong>
-              <span class="level-desc">Uncover illegal smokestack emissions over the city.</span>
-            </button>
+          <div id="level-grid" class="level-grid" aria-live="polite"></div>
+          <div class="levels-actions">
+            <button id="btn-levels-back" class="menu-btn menu-btn-secondary" type="button">Back to Menu</button>
+            <button id="btn-reset-progress" class="menu-btn menu-btn-secondary" type="button">Reset Progress</button>
           </div>
-          <button id="btn-levels-back" class="menu-btn menu-btn-secondary" type="button">Back to Menu</button>
         </div>
       </section>
 
       <!-- In-Game HUD Placeholder -->
       <div id="hud-overlay" class="hidden">
         <span id="hud-level-label">Level 01: Willow Creek</span>
-        <button id="btn-hud-menu" class="hud-btn" type="button">Main Menu</button>
+        <div class="hud-actions">
+          <button id="btn-hud-complete" class="hud-btn hud-btn-complete" type="button">Complete Level</button>
+          <button id="btn-hud-menu" class="hud-btn" type="button">Main Menu</button>
+        </div>
       </div>
     </div>
   </main>

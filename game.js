@@ -18,14 +18,82 @@
   const storyEl = document.getElementById("story-screen");
   const instructionsEl = document.getElementById("instructions-screen");
   const levelsEl = document.getElementById("levels-screen");
+  const levelGridEl = document.getElementById("level-grid");
   const hudEl = document.getElementById("hud-overlay");
   const hudLevelLabel = document.getElementById("hud-level-label");
 
-  const LEVEL_NAMES = {
-    1: "Level 01: Willow Creek",
-    2: "Level 02: Harbor Docks",
-    3: "Level 03: Skyline Foundry",
-  };
+  const STORAGE_KEY = "pollutionDetectiveProgress";
+
+  const LEVELS = [
+    {
+      id: 1,
+      name: "Willow Creek",
+      difficulty: "Easy",
+      description: "Trace mysterious runoff polluting the forest stream.",
+    },
+    {
+      id: 2,
+      name: "Harbor Docks",
+      difficulty: "Easy",
+      description: "Investigate oil slicks and coastal waste near the pier.",
+    },
+    {
+      id: 3,
+      name: "Skyline Foundry",
+      difficulty: "Medium",
+      description: "Uncover illegal smokestack emissions over the city.",
+    },
+    {
+      id: 4,
+      name: "Pinewood Ridge",
+      difficulty: "Medium",
+      description: "Locate buried chemical drums threatening the valley.",
+    },
+    {
+      id: 5,
+      name: "Chemical Basin",
+      difficulty: "Hard",
+      description: "Neutralize multi-source industrial leaks in the marsh.",
+    },
+    {
+      id: 6,
+      name: "Metro Core",
+      difficulty: "Expert",
+      description: "Stop a city-wide environmental crisis before time runs out.",
+    },
+  ];
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { unlockedLevel: 1, completedLevels: [] };
+      const parsed = JSON.parse(raw);
+      return {
+        unlockedLevel: Math.max(1, Math.min(LEVELS.length, Number(parsed.unlockedLevel) || 1)),
+        completedLevels: Array.isArray(parsed.completedLevels) ? parsed.completedLevels : [],
+      };
+    } catch {
+      return { unlockedLevel: 1, completedLevels: [] };
+    }
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          unlockedLevel,
+          completedLevels: Array.from(completedLevels),
+        })
+      );
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  }
+
+  const initialProgress = loadProgress();
+  let unlockedLevel = initialProgress.unlockedLevel;
+  let completedLevels = new Set(initialProgress.completedLevels);
 
   let currentScreen = "menu";
   let currentLevel = 1;
@@ -48,8 +116,48 @@
     alpha: 0.25 + (i % 4) * 0.1,
   }));
 
+  function getLevelById(id) {
+    return LEVELS.find((lvl) => lvl.id === id) || LEVELS[0];
+  }
+
+  function renderLevelCards() {
+    levelGridEl.innerHTML = "";
+    for (const level of LEVELS) {
+      const isLocked = level.id > unlockedLevel;
+      const isCompleted = completedLevels.has(level.id);
+
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = `level-card${isLocked ? " locked" : ""}${isCompleted ? " completed" : ""}`;
+      card.disabled = isLocked;
+      card.dataset.level = String(level.id);
+
+      const statusText = isLocked ? "Locked" : isCompleted ? "Completed" : "Available";
+      const difficultyClass = `difficulty-${level.difficulty.toLowerCase()}`;
+
+      card.innerHTML = `
+        <div class="level-card-header">
+          <span class="level-tag">Level 0${level.id}</span>
+          <span class="difficulty-badge ${difficultyClass}">${level.difficulty}</span>
+        </div>
+        <strong>${level.name}</strong>
+        <span class="level-desc">${level.description}</span>
+        <span class="level-status">${statusText}</span>
+      `;
+
+      if (!isLocked) {
+        card.addEventListener("click", () => openStory(level.id));
+      }
+
+      levelGridEl.appendChild(card);
+    }
+  }
+
   function setScreen(screen) {
     currentScreen = screen;
+    if (screen === "levels") {
+      renderLevelCards();
+    }
     mainMenuEl.classList.toggle("hidden", screen !== "menu");
     storyEl.classList.toggle("hidden", screen !== "story");
     instructionsEl.classList.toggle("hidden", screen !== "instructions");
@@ -58,14 +166,32 @@
   }
 
   function openStory(level) {
+    if (level > unlockedLevel) return;
     pendingLevel = level;
     setScreen("story");
   }
 
   function startGame(level) {
-    currentLevel = level;
-    hudLevelLabel.textContent = LEVEL_NAMES[level] || `Level 0${level}`;
+    const levelInfo = getLevelById(level);
+    currentLevel = levelInfo.id;
+    hudLevelLabel.textContent = `Level 0${levelInfo.id}: ${levelInfo.name} (${levelInfo.difficulty})`;
     setScreen("playing");
+  }
+
+  function completeCurrentLevel() {
+    completedLevels.add(currentLevel);
+    if (currentLevel >= unlockedLevel && unlockedLevel < LEVELS.length) {
+      unlockedLevel = currentLevel + 1;
+    }
+    saveProgress();
+    setScreen("levels");
+  }
+
+  function resetProgress() {
+    unlockedLevel = 1;
+    completedLevels = new Set();
+    saveProgress();
+    renderLevelCards();
   }
 
   document.getElementById("btn-start").addEventListener("click", () => openStory(1));
@@ -75,14 +201,9 @@
   document.getElementById("btn-instructions-back").addEventListener("click", () => setScreen("menu"));
   document.getElementById("btn-levels").addEventListener("click", () => setScreen("levels"));
   document.getElementById("btn-levels-back").addEventListener("click", () => setScreen("menu"));
+  document.getElementById("btn-reset-progress").addEventListener("click", resetProgress);
+  document.getElementById("btn-hud-complete").addEventListener("click", completeCurrentLevel);
   document.getElementById("btn-hud-menu").addEventListener("click", () => setScreen("menu"));
-
-  document.querySelectorAll(".level-card").forEach((card) => {
-    card.addEventListener("click", () => {
-      const level = Number(card.dataset.level) || 1;
-      openStory(level);
-    });
-  });
 
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && currentScreen !== "menu") {
@@ -266,6 +387,7 @@
     drawEnvironmentalBackground();
 
     if (currentScreen === "playing") {
+      const levelInfo = getLevelById(currentLevel);
       ctx.fillStyle = "rgba(15, 23, 42, 0.68)";
       ctx.fillRect(LOGICAL_WIDTH / 2 - 220, LOGICAL_HEIGHT / 2 - 54, 440, 108);
       ctx.strokeStyle = "rgba(52, 211, 153, 0.65)";
@@ -276,11 +398,11 @@
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#f8fafc";
       ctx.font = "bold 24px system-ui, -apple-system, sans-serif";
-      ctx.fillText(LEVEL_NAMES[currentLevel] || `Level ${currentLevel}`, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 12);
+      ctx.fillText(`Level 0${levelInfo.id}: ${levelInfo.name}`, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 12);
 
       ctx.fillStyle = "#6ee7b7";
       ctx.font = "500 15px system-ui, -apple-system, sans-serif";
-      ctx.fillText("Investigation scene ready for Phase 03 gameplay.", LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 + 20);
+      ctx.fillText(`Difficulty: ${levelInfo.difficulty} — Click "Complete Level" to unlock next`, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 + 20);
     }
   }
 

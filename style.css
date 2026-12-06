@@ -304,6 +304,11 @@ kbd {
   border-left: 3px solid #10b981;
 }
 
+.levels-panel {
+  width: min(94%, 780px);
+  padding: 24px 28px;
+}
+
 .level-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -317,19 +322,34 @@ kbd {
   align-items: flex-start;
   text-align: left;
   gap: 6px;
-  padding: 14px;
+  padding: 13px 14px;
   border-radius: 12px;
   border: 1px solid rgba(148, 163, 184, 0.25);
-  background: rgba(30, 41, 59, 0.78);
+  background: rgba(30, 41, 59, 0.8);
   color: #f8fafc;
   cursor: pointer;
   transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.level-card:hover {
+.level-card:hover:not(:disabled) {
   transform: translateY(-2px);
   border-color: #34d399;
-  background: rgba(30, 41, 59, 0.95);
+  background: rgba(30, 41, 59, 0.96);
+}
+
+.level-card.locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: rgba(15, 23, 42, 0.72);
+  border-color: rgba(148, 163, 184, 0.15);
+}
+
+.level-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 6px;
 }
 
 .level-tag {
@@ -340,10 +360,61 @@ kbd {
   color: #34d399;
 }
 
+.level-card.locked .level-tag {
+  color: #94a3b8;
+}
+
+.difficulty-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.difficulty-easy {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+
+.difficulty-medium {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+}
+
+.difficulty-hard {
+  background: rgba(249, 115, 22, 0.22);
+  color: #fdba74;
+}
+
+.difficulty-expert {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+}
+
+.level-status {
+  margin-top: auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #6ee7b7;
+}
+
+.level-card.locked .level-status {
+  color: #94a3b8;
+}
+
 .level-desc {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: #cbd5e1;
   line-height: 1.35;
+}
+
+.levels-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
 }
 
 #hud-overlay {
@@ -355,6 +426,12 @@ kbd {
   align-items: center;
   justify-content: space-between;
   pointer-events: none;
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 #hud-level-label {
@@ -381,4 +458,10 @@ kbd {
 
 .hud-btn:hover {
   border-color: #34d399;
+}
+
+.hud-btn-complete {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border-color: rgba(167, 243, 208, 0.5);
+  color: #022c22;
 }
