@@ -8,7 +8,77 @@
 </head>
 <body>
   <main id="game-container">
-    <canvas id="gameCanvas" width="960" height="540" aria-label="Pollution Detective Game Canvas"></canvas>
+    <div id="stage">
+      <canvas id="gameCanvas" width="960" height="540" aria-label="Pollution Detective Game Canvas"></canvas>
+
+      <!-- Main Menu Overlay -->
+      <section id="main-menu" class="ui-overlay" aria-label="Main Menu">
+        <div class="brand-card">
+          <div class="brand-badge" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="52" height="52" fill="none">
+              <circle cx="28" cy="28" r="18" stroke="#10b981" stroke-width="4.5" fill="rgba(16, 185, 129, 0.14)" />
+              <line x1="41" y1="41" x2="56" y2="56" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round" />
+              <path d="M22 33C22 24 29 19 35 19C35 26 30 33 22 33Z" fill="#34d399" />
+              <path d="M22 33C25 28 29 25 33 22" stroke="#065f46" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <p class="brand-kicker">ECO-MYSTERY INVESTIGATION</p>
+          <h1 class="brand-title">Pollution Detective</h1>
+          <p class="brand-subtitle">Track down hidden pollutants, gather evidence, and restore the ecosystem.</p>
+        </div>
+
+        <nav class="menu-buttons" aria-label="Game Navigation">
+          <button id="btn-start" class="menu-btn menu-btn-primary" type="button">Start Game</button>
+          <button id="btn-levels" class="menu-btn" type="button">Level Selection</button>
+          <button id="btn-instructions" class="menu-btn" type="button">Instructions</button>
+        </nav>
+      </section>
+
+      <!-- Instructions Overlay -->
+      <section id="instructions-screen" class="ui-overlay hidden" aria-label="Instructions">
+        <div class="panel-card">
+          <h2>How to Play</h2>
+          <ul class="instructions-list">
+            <li><strong>Explore the Scene:</strong> Survey rivers, parks, and industrial zones for signs of environmental damage.</li>
+            <li><strong>Collect Clues:</strong> Inspect suspicious pipes, barrels, and air vents to gather pollution samples.</li>
+            <li><strong>Identify the Source:</strong> Match evidence to the culprit and deploy the right cleanup solution.</li>
+            <li><strong>Restore Balance:</strong> Watch the habitat recover as pollution levels drop to zero.</li>
+          </ul>
+          <button id="btn-instructions-back" class="menu-btn menu-btn-secondary" type="button">Back to Menu</button>
+        </div>
+      </section>
+
+      <!-- Level Selection Overlay -->
+      <section id="levels-screen" class="ui-overlay hidden" aria-label="Level Selection">
+        <div class="panel-card">
+          <h2>Select Investigation</h2>
+          <div class="level-grid">
+            <button class="level-card" data-level="1" type="button">
+              <span class="level-tag">Level 01</span>
+              <strong>Willow Creek</strong>
+              <span class="level-desc">Trace mysterious runoff polluting the forest stream.</span>
+            </button>
+            <button class="level-card" data-level="2" type="button">
+              <span class="level-tag">Level 02</span>
+              <strong>Harbor Docks</strong>
+              <span class="level-desc">Investigate oil slicks and coastal waste near the pier.</span>
+            </button>
+            <button class="level-card" data-level="3" type="button">
+              <span class="level-tag">Level 03</span>
+              <strong>Skyline Foundry</strong>
+              <span class="level-desc">Uncover illegal smokestack emissions over the city.</span>
+            </button>
+          </div>
+          <button id="btn-levels-back" class="menu-btn menu-btn-secondary" type="button">Back to Menu</button>
+        </div>
+      </section>
+
+      <!-- In-Game HUD Placeholder -->
+      <div id="hud-overlay" class="hidden">
+        <span id="hud-level-label">Level 01: Willow Creek</span>
+        <button id="btn-hud-menu" class="hud-btn" type="button">Main Menu</button>
+      </div>
+    </div>
   </main>
   <script src="game.js" defer></script>
 </body>
