@@ -40,6 +40,8 @@
   const gameOverTitleEl = document.getElementById("gameover-title");
   const gameOverSummaryEl = document.getElementById("gameover-summary");
   const pauseScreenEl = document.getElementById("pause-screen");
+  const pauseActionsEl = document.getElementById("pause-actions");
+  const restartConfirmBoxEl = document.getElementById("restart-confirm-box");
   const btnHudPause = document.getElementById("btn-hud-pause");
 
   const STORAGE_KEY = "pollution_detective_progress";
@@ -469,6 +471,8 @@
       closeInvestigationModal();
       isPaused = false;
       pauseScreenEl.classList.add("hidden");
+      closeRestartConfirm();
+      clearPendingCompletion();
     }
     if (screen === "levels") {
       renderLevelCards();
@@ -482,11 +486,46 @@
     gameOverScreenEl.classList.toggle("hidden", screen !== "gameover");
   }
 
+  let levelCompleteTimeoutId = null;
+
+  function clearPendingCompletion() {
+    if (levelCompleteTimeoutId !== null) {
+      clearTimeout(levelCompleteTimeoutId);
+      levelCompleteTimeoutId = null;
+    }
+  }
+
+  function openRestartConfirm() {
+    if (currentScreen !== "playing") return;
+    if (!isPaused) {
+      isPaused = true;
+      keysPressed.clear();
+      closeInvestigationModal();
+      pauseScreenEl.classList.remove("hidden");
+      btnHudPause.textContent = "Resume (P)";
+    }
+    pauseActionsEl.classList.add("hidden");
+    restartConfirmBoxEl.classList.remove("hidden");
+  }
+
+  function closeRestartConfirm() {
+    restartConfirmBoxEl.classList.add("hidden");
+    pauseActionsEl.classList.remove("hidden");
+  }
+
+  function restartCurrentLevel() {
+    clearPendingCompletion();
+    closeRestartConfirm();
+    startGame(currentLevel);
+  }
+
   function togglePause() {
     if (currentScreen !== "playing" || isInvestigating) return;
     isPaused = !isPaused;
     if (isPaused) {
       keysPressed.clear();
+    } else {
+      closeRestartConfirm();
     }
     pauseScreenEl.classList.toggle("hidden", !isPaused);
     btnHudPause.textContent = isPaused ? "Resume (P)" : "Pause (P)";
@@ -632,7 +671,11 @@
   document.getElementById("btn-retry-menu").addEventListener("click", () => setScreen("menu"));
   document.getElementById("btn-retry-level").addEventListener("click", () => startGame(currentLevel));
   btnHudPause.addEventListener("click", togglePause);
+  document.getElementById("btn-hud-restart").addEventListener("click", openRestartConfirm);
   document.getElementById("btn-pause-resume").addEventListener("click", togglePause);
+  document.getElementById("btn-pause-restart").addEventListener("click", openRestartConfirm);
+  document.getElementById("btn-restart-cancel").addEventListener("click", closeRestartConfirm);
+  document.getElementById("btn-restart-confirm").addEventListener("click", restartCurrentLevel);
   document.getElementById("btn-pause-menu").addEventListener("click", () => setScreen("menu"));
 
   const ARENA_BOUNDS = {
@@ -985,7 +1028,9 @@
               scanner.bannerText = "Case Solved! True Pollution Source Identified!";
               scanner.bannerTimer = 3.0;
               const completedId = currentLevel;
-              setTimeout(() => {
+              clearPendingCompletion();
+              levelCompleteTimeoutId = setTimeout(() => {
+                levelCompleteTimeoutId = null;
                 if (currentScreen === "playing" && currentLevel === completedId) {
                   showLevelCompleteScreen(completedId);
                 }

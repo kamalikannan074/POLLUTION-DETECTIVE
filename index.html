@@ -108,6 +108,7 @@
         <span id="hud-level-label">Level 01: Willow Creek</span>
         <div class="hud-actions">
           <button id="btn-hud-pause" class="hud-btn" type="button">Pause (P)</button>
+          <button id="btn-hud-restart" class="hud-btn" type="button">Restart</button>
           <button id="btn-complete-level" class="hud-btn hud-btn-complete" type="button">Complete Level</button>
           <button id="btn-hud-menu" class="hud-btn" type="button">Main Menu</button>
         </div>
@@ -119,9 +120,19 @@
           <p class="brand-kicker">PAUSED</p>
           <h2>Investigation Paused</h2>
           <p class="complete-summary">Timer and environmental hazards are paused. Take a moment to plan your next move.</p>
-          <div class="story-actions">
+          <div id="pause-actions" class="story-actions">
             <button id="btn-pause-menu" class="menu-btn" type="button">Main Menu</button>
+            <button id="btn-pause-restart" class="menu-btn" type="button">Restart</button>
             <button id="btn-pause-resume" class="menu-btn menu-btn-primary" type="button">Resume</button>
+          </div>
+          <div id="restart-confirm-box" class="restart-confirm-box hidden">
+            <p class="restart-confirm-text">
+              Restart this level? Your current score, timer, and investigation progress will be reset.
+            </p>
+            <div class="story-actions">
+              <button id="btn-restart-cancel" class="menu-btn" type="button">Cancel</button>
+              <button id="btn-restart-confirm" class="menu-btn menu-btn-danger" type="button">Confirm Restart</button>
+            </div>
           </div>
         </div>
       </section>
