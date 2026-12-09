@@ -11,6 +11,20 @@
     return;
   }
 
+  // Fallback for older browsers without CanvasRenderingContext2D.roundRect
+  if (typeof ctx.roundRect !== "function") {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+      const radius = Math.min(Number(r) || 0, Math.abs(w) / 2, Math.abs(h) / 2);
+      this.moveTo(x + radius, y);
+      this.arcTo(x + w, y, x + w, y + h, radius);
+      this.arcTo(x + w, y + h, x, y + h, radius);
+      this.arcTo(x, y + h, x, y, radius);
+      this.arcTo(x, y, x + w, y, radius);
+      this.closePath();
+      return this;
+    };
+  }
+
   const LOGICAL_WIDTH = 960;
   const LOGICAL_HEIGHT = 540;
 
@@ -854,10 +868,6 @@
     setScreen("complete");
   }
 
-  function completeLevel(levelId) {
-    showLevelCompleteScreen(levelId);
-  }
-
   document.getElementById("btn-start").addEventListener("click", () => openStory(1));
   document.getElementById("btn-story-continue").addEventListener("click", () => startGame(pendingLevel));
   document.getElementById("btn-story-back").addEventListener("click", () => setScreen("menu"));
@@ -866,7 +876,6 @@
   document.getElementById("btn-levels").addEventListener("click", () => setScreen("levels"));
   document.getElementById("btn-levels-back").addEventListener("click", () => setScreen("menu"));
   document.getElementById("btn-hud-menu").addEventListener("click", () => setScreen("menu"));
-  document.getElementById("btn-complete-level").addEventListener("click", () => completeLevel(currentLevel));
   document.getElementById("btn-complete-menu").addEventListener("click", () => setScreen("menu"));
   document.getElementById("btn-complete-retry").addEventListener("click", () => startGame(currentLevel));
   document.getElementById("btn-complete-levels").addEventListener("click", () => setScreen("levels"));
@@ -2302,13 +2311,29 @@
     }
   }
 
+  const levelGradientCache = {};
+
+  function getLevelGradients(levelId) {
+    if (!levelGradientCache[levelId]) {
+      const map = LEVEL_MAPS[levelId] || LEVEL_MAPS[1];
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, 265);
+      skyGrad.addColorStop(0, map.skyTop);
+      skyGrad.addColorStop(1, map.skyBottom);
+
+      const groundGrad = ctx.createLinearGradient(0, 255, 0, LOGICAL_HEIGHT);
+      groundGrad.addColorStop(0, map.groundTop);
+      groundGrad.addColorStop(1, map.groundBottom);
+
+      levelGradientCache[levelId] = { skyGrad, groundGrad };
+    }
+    return levelGradientCache[levelId];
+  }
+
   function drawLevelMap(levelId) {
     const map = LEVEL_MAPS[levelId] || LEVEL_MAPS[1];
+    const { skyGrad, groundGrad } = getLevelGradients(levelId);
 
     // Sky
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, 265);
-    skyGrad.addColorStop(0, map.skyTop);
-    skyGrad.addColorStop(1, map.skyBottom);
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, LOGICAL_WIDTH, 265);
 
@@ -2329,9 +2354,6 @@
     ctx.fill();
 
     // Playable terrain ground
-    const groundGrad = ctx.createLinearGradient(0, 255, 0, LOGICAL_HEIGHT);
-    groundGrad.addColorStop(0, map.groundTop);
-    groundGrad.addColorStop(1, map.groundBottom);
     ctx.fillStyle = groundGrad;
     ctx.fillRect(0, 255, LOGICAL_WIDTH, LOGICAL_HEIGHT - 255);
 

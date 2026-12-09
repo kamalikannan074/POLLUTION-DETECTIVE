@@ -707,6 +707,21 @@ kbd {
   cursor: pointer;
 }
 
+@media (max-width: 720px) {
+  .level-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .story-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .hud-btn {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+}
+
 #hud-overlay {
   position: absolute;
   top: 14px;
