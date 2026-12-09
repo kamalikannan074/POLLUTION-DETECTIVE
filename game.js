@@ -156,6 +156,9 @@
 
   function setScreen(screen) {
     currentScreen = screen;
+    if (screen !== "playing") {
+      keysPressed.clear();
+    }
     if (screen === "levels") {
       renderLevelCards();
     }
@@ -176,6 +179,7 @@
     if (level > unlockedLevel) return;
     currentLevel = level;
     hudLevelLabel.textContent = getLevelLabel(level);
+    resetPlayer();
     setScreen("playing");
   }
 
@@ -200,10 +204,64 @@
   document.getElementById("btn-hud-menu").addEventListener("click", () => setScreen("menu"));
   document.getElementById("btn-complete-level").addEventListener("click", () => completeLevel(currentLevel));
 
+  const ARENA_BOUNDS = {
+    left: 48,
+    right: LOGICAL_WIDTH - 48,
+    top: 280,
+    bottom: LOGICAL_HEIGHT - 32,
+  };
+
+  const keysPressed = new Set();
+  const MOVEMENT_KEYS = new Set([
+    "ArrowUp",
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "KeyW",
+    "KeyA",
+    "KeyS",
+    "KeyD",
+  ]);
+
+  const player = {
+    x: LOGICAL_WIDTH / 2,
+    y: 410,
+    radius: 20,
+    speed: 240,
+    facing: 1,
+    isMoving: false,
+    walkCycle: 0,
+    dustTimer: 0,
+    dust: [],
+  };
+
+  function resetPlayer() {
+    player.x = LOGICAL_WIDTH / 2;
+    player.y = 410;
+    player.facing = 1;
+    player.isMoving = false;
+    player.walkCycle = 0;
+    player.dustTimer = 0;
+    player.dust = [];
+  }
+
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && currentScreen !== "menu") {
       setScreen("menu");
+      return;
     }
+    if (currentScreen === "playing" && MOVEMENT_KEYS.has(event.code)) {
+      event.preventDefault();
+      keysPressed.add(event.code);
+    }
+  });
+
+  window.addEventListener("keyup", (event) => {
+    keysPressed.delete(event.code);
+  });
+
+  window.addEventListener("blur", () => {
+    keysPressed.clear();
   });
 
   const MAX_DELTA = 0.05;
@@ -237,6 +295,60 @@
     };
   }
 
+  function updatePlayer(dt) {
+    let moveX = 0;
+    let moveY = 0;
+
+    if (keysPressed.has("ArrowLeft") || keysPressed.has("KeyA")) moveX -= 1;
+    if (keysPressed.has("ArrowRight") || keysPressed.has("KeyD")) moveX += 1;
+    if (keysPressed.has("ArrowUp") || keysPressed.has("KeyW")) moveY -= 1;
+    if (keysPressed.has("ArrowDown") || keysPressed.has("KeyS")) moveY += 1;
+
+    player.isMoving = moveX !== 0 || moveY !== 0;
+
+    if (player.isMoving) {
+      if (moveX !== 0 && moveY !== 0) {
+        const invSqrt2 = 1 / Math.SQRT2;
+        moveX *= invSqrt2;
+        moveY *= invSqrt2;
+      }
+
+      if (moveX < 0) player.facing = -1;
+      else if (moveX > 0) player.facing = 1;
+
+      player.x += moveX * player.speed * dt;
+      player.y += moveY * player.speed * dt;
+
+      // Keep detective strictly inside the playable arena
+      player.x = Math.max(ARENA_BOUNDS.left, Math.min(ARENA_BOUNDS.right, player.x));
+      player.y = Math.max(ARENA_BOUNDS.top, Math.min(ARENA_BOUNDS.bottom, player.y));
+
+      player.walkCycle += dt * 12;
+      player.dustTimer += dt;
+      if (player.dustTimer >= 0.12) {
+        player.dustTimer = 0;
+        player.dust.push({
+          x: player.x - moveX * 10,
+          y: player.y + 18,
+          radius: 4,
+          life: 0.35,
+          maxLife: 0.35,
+        });
+      }
+    } else {
+      player.walkCycle = 0;
+    }
+
+    for (let i = player.dust.length - 1; i >= 0; i--) {
+      const puff = player.dust[i];
+      puff.life -= dt;
+      puff.radius += dt * 10;
+      if (puff.life <= 0) {
+        player.dust.splice(i, 1);
+      }
+    }
+  }
+
   function update(dt) {
     elapsed += dt;
 
@@ -255,7 +367,7 @@
     }
 
     if (currentScreen === "playing") {
-      // Phase 06+ gameplay systems hook in here
+      updatePlayer(dt);
     }
   }
 
@@ -406,6 +518,123 @@
     }
   }
 
+  function drawArenaBounds() {
+    const x = ARENA_BOUNDS.left - 18;
+    const y = ARENA_BOUNDS.top - 24;
+    const w = ARENA_BOUNDS.right - ARENA_BOUNDS.left + 36;
+    const h = ARENA_BOUNDS.bottom - ARENA_BOUNDS.top + 44;
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(236, 253, 245, 0.28)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 8]);
+    ctx.strokeRect(x, y, w, h);
+    ctx.restore();
+  }
+
+  function drawPlayer() {
+    // Footstep dust puffs
+    for (const puff of player.dust) {
+      const alpha = (puff.life / puff.maxLife) * 0.45;
+      ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(puff.x, puff.y, puff.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const walkSin = player.isMoving ? Math.sin(player.walkCycle) : 0;
+    const bobY = player.isMoving
+      ? -Math.abs(Math.sin(player.walkCycle)) * 4
+      : Math.sin(elapsed * 2.6) * 1.5;
+
+    ctx.save();
+    ctx.translate(player.x, player.y);
+
+    // Ground shadow
+    const shadowScale = 1 - Math.abs(bobY) * 0.03;
+    ctx.fillStyle = "rgba(2, 6, 23, 0.35)";
+    ctx.beginPath();
+    ctx.ellipse(0, 20, 16 * shadowScale, 6 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.translate(0, bobY);
+    ctx.scale(player.facing, 1);
+
+    // Legs / boots
+    const leftLegY = 12 + walkSin * 4;
+    const rightLegY = 12 - walkSin * 4;
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(-9, leftLegY, 7, 8);
+    ctx.fillRect(2, rightLegY, 7, 8);
+
+    // Trench coat / eco-vest body
+    ctx.fillStyle = "#047857";
+    ctx.beginPath();
+    ctx.roundRect(-13, -12, 26, 26, 7);
+    ctx.fill();
+
+    // Coat lapel / badge accent
+    ctx.fillStyle = "#34d399";
+    ctx.fillRect(-3, -10, 6, 22);
+    ctx.fillStyle = "#fbbf24";
+    ctx.beginPath();
+    ctx.arc(-6, -2, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head
+    ctx.fillStyle = "#fde68a";
+    ctx.beginPath();
+    ctx.arc(0, -21, 11, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eyes (facing forward)
+    const isBlinking = Math.sin(elapsed * 1.3) > 0.985;
+    ctx.fillStyle = "#0f172a";
+    if (isBlinking) {
+      ctx.fillRect(2, -22, 4, 1.5);
+    } else {
+      ctx.beginPath();
+      ctx.arc(4, -22, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Detective hat
+    ctx.fillStyle = "#334155";
+    ctx.beginPath();
+    ctx.ellipse(0, -29, 15, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.roundRect(-10, -39, 20, 11, 4);
+    ctx.fill();
+
+    // Green hat band
+    ctx.fillStyle = "#10b981";
+    ctx.fillRect(-10, -31, 20, 3);
+
+    // Magnifying glass held in hand
+    const armAngle = walkSin * 0.35;
+    ctx.save();
+    ctx.translate(11, -3);
+    ctx.rotate(armAngle);
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(8, -7);
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(186, 230, 253, 0.7)";
+    ctx.strokeStyle = "#10b981";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(12, -11, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
   function render() {
     ctx.setTransform(canvasScaleX, 0, 0, canvasScaleY, 0, 0);
     ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
@@ -413,21 +642,15 @@
     drawEnvironmentalBackground();
 
     if (currentScreen === "playing") {
-      ctx.fillStyle = "rgba(15, 23, 42, 0.68)";
-      ctx.fillRect(LOGICAL_WIDTH / 2 - 220, LOGICAL_HEIGHT / 2 - 54, 440, 108);
-      ctx.strokeStyle = "rgba(52, 211, 153, 0.65)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(LOGICAL_WIDTH / 2 - 220, LOGICAL_HEIGHT / 2 - 54, 440, 108);
+      drawArenaBounds();
+      drawPlayer();
 
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = "bold 24px system-ui, -apple-system, sans-serif";
-      ctx.fillText(getLevelLabel(currentLevel), LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 12);
-
-      ctx.fillStyle = "#6ee7b7";
-      ctx.font = "500 15px system-ui, -apple-system, sans-serif";
-      ctx.fillText("Investigation scene ready. Use 'Complete Level' to unlock the next level.", LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 + 20);
+      // Subtle control hint at bottom-left
+      ctx.textAlign = "left";
+      ctx.textBaseline = "bottom";
+      ctx.fillStyle = "rgba(248, 250, 252, 0.85)";
+      ctx.font = "600 13px system-ui, -apple-system, sans-serif";
+      ctx.fillText("Move: WASD / Arrow Keys", 18, LOGICAL_HEIGHT - 12);
 
       // Subtle engine telemetry badge
       ctx.textAlign = "right";
