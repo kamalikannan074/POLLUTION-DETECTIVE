@@ -57,9 +57,9 @@
     },
     {
       id: 4,
-      name: "Emerald Marsh",
+      name: "The Toxic City",
       difficulty: "Medium",
-      description: "Track toxic pesticide seepage in the wetlands.",
+      description: "Track shifting wind plumes, factory exhaust, and vehicle emissions across the city.",
     },
     {
       id: 5,
@@ -178,36 +178,42 @@
       ],
     },
     4: {
-      skyTop: "#0f766e",
-      skyBottom: "#ccfbf1",
-      hillColor: "#115e59",
-      groundTop: "#059669",
-      groundBottom: "#064e3b",
+      skyTop: "#334155",
+      skyBottom: "#cbd5e1",
+      hillColor: "#1e293b",
+      groundTop: "#475569",
+      groundBottom: "#1e293b",
       rivers: [
-        { points: [[220, 245], [340, 355], [270, 455], [330, 540]], width: 70, color: "#0d9488", shimmer: "#99f6e4" },
-        { points: [[720, 250], [640, 365], [700, 540]], width: 54, color: "#0d9488", shimmer: "#99f6e4" },
+        { points: [[130, 245], [155, 390], [125, 540]], width: 52, color: "#0e7490", shimmer: "#a5f3fc" },
       ],
       roads: [
-        { points: [[0, 355], [960, 355]], width: 34, color: "#78350f", stripeColor: "#b45309" },
+        { points: [[0, 360], [960, 360]], width: 56, color: "#334155", stripeColor: "#fde047" },
+        { points: [[485, 265], [485, 540]], width: 46, color: "#334155", stripeColor: "#fde047" },
       ],
       factories: [
-        { x: 465, y: 188, w: 130, h: 72, color: "#4d7c0f", roofColor: "#365314", stacks: 1, label: "Agri-Chem Shed" },
+        { x: 190, y: 170, w: 160, h: 86, color: "#52525b", roofColor: "#18181b", stacks: 3, label: "City Power Plant" },
+        { x: 430, y: 182, w: 140, h: 74, color: "#64748b", roofColor: "#0f172a", stacks: 2, label: "Metro Depot" },
+        { x: 675, y: 175, w: 155, h: 82, color: "#475569", roofColor: "#1e293b", stacks: 2, label: "Polymer Works" },
+      ],
+      vehicles: [
+        { x: 120, y: 348, vx: 85, vy: 0, color: "#f59e0b", label: "Cargo" },
+        { x: 680, y: 372, vx: -75, vy: 0, color: "#ef4444", label: "Diesel" },
+        { x: 485, y: 470, vx: 0, vy: -55, color: "#38bdf8", label: "Transit" },
       ],
       trees: [
-        { x: 90, y: 300, scale: 1.1, color: "#047857" },
-        { x: 120, y: 470, scale: 1.15, color: "#065f46" },
-        { x: 525, y: 300, scale: 0.95, color: "#059669" },
-        { x: 845, y: 305, scale: 1.05, color: "#047857" },
-        { x: 865, y: 475, scale: 1.1, color: "#065f46" },
+        { x: 65, y: 300, scale: 0.85, color: "#047857" },
+        { x: 895, y: 300, scale: 0.9, color: "#065f46" },
+        { x: 880, y: 485, scale: 0.9, color: "#047857" },
       ],
       hotspots: [
-        { id: "l4-barrels", x: 515, y: 445, label: "Pesticide Drums", kind: "barrel", radius: 26 },
-        { id: "l4-slick", x: 305, y: 410, label: "Algae & Chemical Bloom", kind: "slick", radius: 26 },
-        { id: "l4-pipe", x: 675, y: 325, label: "Marsh Seepage Pipe", kind: "pipe", radius: 26 },
+        { id: "l4-vent", x: 270, y: 305, label: "Smokestack Exhaust Duct", kind: "vent", radius: 26 },
+        { id: "l4-truck", x: 565, y: 420, label: "Idling Diesel Yard", kind: "barrel", radius: 26 },
+        { id: "l4-pipe", x: 750, y: 315, label: "Polymer Scrubber Vent", kind: "pipe", radius: 26 },
       ],
       trails: [
-        { id: "l4-land", type: "land", label: "Pesticide Mud Trail", points: [[525, 265], [520, 355], [515, 445]] },
-        { id: "l4-water", type: "water", label: "Marsh Bloom Stream", points: [[305, 410], [410, 425], [515, 445]] },
+        { id: "l4-air-1", type: "air", label: "Power Plant Smog Plume", points: [[270, 260], [270, 305], [370, 330], [450, 355]] },
+        { id: "l4-air-2", type: "air", label: "Diesel Exhaust Drift", points: [[500, 360], [565, 420], [655, 445]] },
+        { id: "l4-air-3", type: "air", label: "Polymer Vapor Cloud", points: [[750, 255], [750, 315], [820, 375]] },
       ],
     },
     5: {
@@ -423,6 +429,8 @@
       completeSummaryEl.textContent = "You saw through the misleading harbor signals and traced the main spill to Dock Depot Bilge.";
     } else if (levelId === 3) {
       completeSummaryEl.textContent = "You scanned the forest floor, uncovered all 3 hidden dumping sites, and traced every contaminated soil source.";
+    } else if (levelId === 4) {
+      completeSummaryEl.textContent = "You tracked shifting wind plumes across The Toxic City and pinpointed the factory and vehicle emitters.";
     } else {
       completeSummaryEl.textContent = `All ${requiredTotal} true pollution sources in ${levelObj ? levelObj.name : "this zone"} have been identified.`;
     }
@@ -573,23 +581,23 @@
       sources: ["Timber Shed Washbay", "Mountain Spring", "Fallen Leaves"],
       correctSource: "Timber Shed Washbay",
     },
-    "l4-barrels": {
-      pollutionType: "Land Pollution",
-      clueText: "Concentrated organophosphate pesticide drums were abandoned along the marsh boardwalk.",
-      sources: ["Agri-Chem Shed", "Bird Sanctuary", "Canoe Rental"],
-      correctSource: "Agri-Chem Shed",
+    "l4-vent": {
+      pollutionType: "Air Pollution",
+      clueText: "Dense sulfur oxides and soot are pouring from a low-altitude exhaust duct and shifting with the city wind.",
+      sources: ["City Power Plant", "City Bakery", "Subway Vent"],
+      correctSource: "City Power Plant",
     },
-    "l4-slick": {
-      pollutionType: "Water Pollution",
-      clueText: "Excess nitrogen and pesticide runoff triggered a toxic algae bloom choking the wetland.",
-      sources: ["Agri-Chem Runoff", "Natural Peat Moss", "Migratory Geese"],
-      correctSource: "Agri-Chem Runoff",
+    "l4-truck": {
+      pollutionType: "Air Pollution",
+      clueText: "Heavy particulate matter and nitrogen oxides are pooling around an idling freight yard.",
+      sources: ["Metro Fleet Trucks", "Bicycle Couriers", "Electric Tram"],
+      correctSource: "Metro Fleet Trucks",
     },
     "l4-pipe": {
-      pollutionType: "Water Pollution",
-      clueText: "A hidden PVC seepage line is draining chemical wash-water into the eastern marsh channel.",
-      sources: ["Agri-Chem Washbay", "Rain Barrel", "Marsh Reed Bed"],
-      correctSource: "Agri-Chem Washbay",
+      pollutionType: "Air Pollution",
+      clueText: "Sweet chemical vapor is escaping an unsealed roof scrubber and riding the afternoon gusts.",
+      sources: ["Polymer Works", "Botanical Greenhouse", "Water Tower"],
+      correctSource: "Polymer Works",
     },
     "l5-dump": {
       pollutionType: "Land Pollution",
@@ -637,9 +645,64 @@
 
   let activeClues = [];
   let activeTrails = [];
+  let activeVehicles = [];
   let followedTrail = null;
   let nearbyHotspot = null;
   let isInvestigating = false;
+
+  const wind = {
+    angle: 0,
+    dx: 1,
+    dy: 0,
+    label: "E",
+    timer: 0,
+  };
+
+  function getWindLabel(angle) {
+    const dirs = ["E", "SE", "S", "SW", "W", "NW", "N", "NE"];
+    const normalized = ((angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const idx = Math.round(normalized / (Math.PI / 4)) % 8;
+    return dirs[idx];
+  }
+
+  function updateWind(dt) {
+    if (currentLevel === 4) {
+      wind.timer += dt;
+      // Smoothly shift wind direction over time across the Toxic City
+      wind.angle = Math.sin(wind.timer * 0.45) * 1.15 + Math.cos(wind.timer * 0.2) * 0.35;
+    } else {
+      wind.angle = -0.25;
+    }
+    wind.dx = Math.cos(wind.angle);
+    wind.dy = Math.sin(wind.angle);
+    wind.label = getWindLabel(wind.angle);
+  }
+
+  function getTrailPoints(trail) {
+    if (trail.type !== "air" || currentLevel !== 4) {
+      return trail.points;
+    }
+    return trail.points.map((pt, idx) => {
+      if (idx === 0) return pt;
+      const factor = idx / (trail.points.length - 1);
+      return [
+        pt[0] + wind.dx * 34 * factor,
+        pt[1] + wind.dy * 18 * factor,
+      ];
+    });
+  }
+
+  function updateVehicles(dt) {
+    for (const v of activeVehicles) {
+      v.x += v.vx * dt;
+      v.y += v.vy * dt;
+
+      if (v.vx > 0 && v.x > LOGICAL_WIDTH + 40) v.x = -40;
+      if (v.vx < 0 && v.x < -40) v.x = LOGICAL_WIDTH + 40;
+      if (v.vy > 0 && v.y > LOGICAL_HEIGHT + 40) v.y = 260;
+      if (v.vy < 0 && v.y < 260) v.y = LOGICAL_HEIGHT + 40;
+    }
+  }
 
   function closeInvestigationModal() {
     isInvestigating = false;
@@ -775,8 +838,10 @@
       followed: false,
       activeFollow: false,
     }));
+    activeVehicles = (map.vehicles || []).map((v) => ({ ...v }));
     followedTrail = null;
     nearbyHotspot = null;
+    wind.timer = 0;
     closeInvestigationModal();
   }
 
@@ -792,10 +857,11 @@
   function updateTrails() {
     followedTrail = null;
     for (const trail of activeTrails) {
+      const pts = getTrailPoints(trail);
       let minDist = Infinity;
-      for (let i = 0; i < trail.points.length - 1; i++) {
-        const [x1, y1] = trail.points[i];
-        const [x2, y2] = trail.points[i + 1];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x1, y1] = pts[i];
+        const [x2, y2] = pts[i + 1];
         const dist = pointToSegmentDistance(player.x, player.y, x1, y1, x2, y2);
         if (dist < minDist) minDist = dist;
       }
@@ -1028,6 +1094,8 @@
     }
 
     if (currentScreen === "playing") {
+      updateWind(dt);
+      updateVehicles(dt);
       if (!isInvestigating) {
         updatePlayer(dt);
       }
@@ -1249,12 +1317,12 @@
 
       for (let p = 0; p < 3; p++) {
         const drift = ((elapsed * 18 + p * 16 + i * 9) % 42);
-        const puffX = sx + 6 + drift * 0.45;
-        const puffY = sy - 6 - drift;
-        const alpha = Math.max(0, 0.45 - drift / 90);
+        const puffX = sx + 6 + drift * 0.65 * wind.dx;
+        const puffY = sy - 6 - drift * (0.85 - wind.dy * 0.25);
+        const alpha = Math.max(0, 0.5 - drift / 85);
         ctx.fillStyle = `rgba(148, 163, 184, ${alpha.toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(puffX, puffY, 6 + drift * 0.18, 0, Math.PI * 2);
+        ctx.arc(puffX, puffY, 6 + drift * 0.2, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -1394,7 +1462,7 @@
   }
 
   function drawTrail(trail) {
-    const pts = trail.points;
+    const pts = getTrailPoints(trail);
     if (!pts || pts.length < 2) return;
 
     ctx.save();
@@ -1489,6 +1557,48 @@
     ctx.restore();
   }
 
+  function drawVehicles() {
+    for (const v of activeVehicles) {
+      ctx.save();
+      ctx.translate(v.x, v.y);
+
+      const isHorizontal = Math.abs(v.vx) >= Math.abs(v.vy);
+      if (isHorizontal && v.vx < 0) {
+        ctx.scale(-1, 1);
+      }
+
+      // Shadow
+      ctx.fillStyle = "rgba(2, 6, 23, 0.35)";
+      ctx.fillRect(-16, 8, 32, 6);
+
+      // Vehicle body
+      ctx.fillStyle = v.color;
+      ctx.beginPath();
+      ctx.roundRect(-16, -8, 32, 16, 4);
+      ctx.fill();
+
+      // Windshield
+      ctx.fillStyle = "#e0f2fe";
+      ctx.fillRect(6, -6, 7, 12);
+
+      // Wheels
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(-9, 9, 4, 0, Math.PI * 2);
+      ctx.arc(9, 9, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Exhaust puff reacting to wind
+      const puffOffset = ((elapsed * 20) % 14);
+      ctx.fillStyle = `rgba(148, 163, 184, ${(0.5 - puffOffset / 30).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(-18 + wind.dx * puffOffset, 2 + wind.dy * puffOffset * 0.5, 3 + puffOffset * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+  }
+
   function drawLevelMap(levelId) {
     const map = LEVEL_MAPS[levelId] || LEVEL_MAPS[1];
 
@@ -1534,6 +1644,9 @@
     for (const trail of activeTrails) {
       drawTrail(trail);
     }
+
+    // Animated Vehicles
+    drawVehicles();
 
     // Factories
     for (const factory of map.factories) {
@@ -1891,8 +2004,44 @@
     ctx.restore();
   }
 
+  function drawWindCompass() {
+    if (currentLevel !== 4) return;
+
+    const cx = LOGICAL_WIDTH - 92;
+    const cy = 74;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.3)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(cx - 72, cy - 18, 144, 36, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "600 11px system-ui, -apple-system, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`Wind: ${wind.label}`, cx - 58, cy);
+
+    // Rotating wind direction arrow
+    ctx.translate(cx + 42, cy);
+    ctx.rotate(wind.angle);
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-10, 0);
+    ctx.lineTo(8, 0);
+    ctx.moveTo(3, -5);
+    ctx.lineTo(9, 0);
+    ctx.lineTo(3, 5);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawTutorialGuide() {
-    if (currentLevel !== 1 && currentLevel !== 2 && currentLevel !== 3) return;
+    if (currentLevel !== 1 && currentLevel !== 2 && currentLevel !== 3 && currentLevel !== 4) return;
 
     let stepNum = 1;
     let prompt = "";
@@ -1906,6 +2055,9 @@
       prompt = revealedCount < activeClues.length
         ? `Level 3: Scan the forest floor with SPACE to uncover hidden waste (${revealedCount}/${activeClues.length} found).`
         : "Level 3: All hidden waste uncovered! Investigate each contaminated soil site with E.";
+    } else if (currentLevel === 4) {
+      stepNum = 2;
+      prompt = "Level 4: Watch the shifting wind plumes and identify all 3 urban pollution sources.";
     } else {
       const mainClue = activeClues[0];
       const hasMoved = Math.hypot(player.x - LOGICAL_WIDTH / 2, player.y - 410) > 35;
@@ -1963,6 +2115,7 @@
       drawPlayer();
       drawScannerHUD();
       drawInvestigationProgress();
+      drawWindCompass();
       drawTutorialGuide();
 
       // Subtle control hint at bottom-left
