@@ -671,6 +671,42 @@ kbd {
   font-size: 0.9rem;
 }
 
+.audio-controls {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  backdrop-filter: blur(6px);
+}
+
+.audio-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #6ee7b7;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.audio-btn.muted {
+  color: #94a3b8;
+}
+
+#volume-slider {
+  width: 72px;
+  accent-color: #10b981;
+  cursor: pointer;
+}
+
 #hud-overlay {
   position: absolute;
   top: 14px;

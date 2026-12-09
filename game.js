@@ -47,8 +47,182 @@
   const pauseActionsEl = document.getElementById("pause-actions");
   const restartConfirmBoxEl = document.getElementById("restart-confirm-box");
   const btnHudPause = document.getElementById("btn-hud-pause");
+  const btnMuteEl = document.getElementById("btn-mute");
+  const volumeSliderEl = document.getElementById("volume-slider");
 
   const STORAGE_KEY = "pollution_detective_progress";
+  const AUDIO_STORAGE_KEY = "pollution_detective_audio";
+
+  const audioManager = (() => {
+    let ctxAudio = null;
+    let masterGain = null;
+    let musicInterval = null;
+    let stepIdx = 0;
+    let warningCooldown = 0;
+
+    let muted = false;
+    let volume = 0.65;
+
+    try {
+      const raw = localStorage.getItem(AUDIO_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        muted = Boolean(parsed.muted);
+        if (typeof parsed.volume === "number") {
+          volume = Math.min(1, Math.max(0, parsed.volume));
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    function saveAudioPrefs() {
+      try {
+        localStorage.setItem(AUDIO_STORAGE_KEY, JSON.stringify({ muted, volume }));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    function syncUI() {
+      btnMuteEl.textContent = muted ? "Sound: Off" : "Sound: On";
+      btnMuteEl.classList.toggle("muted", muted);
+      btnMuteEl.setAttribute("aria-pressed", String(muted));
+      volumeSliderEl.value = String(Math.round(volume * 100));
+    }
+
+    function applyGain() {
+      if (masterGain && ctxAudio) {
+        masterGain.gain.setTargetAtTime(muted ? 0 : volume, ctxAudio.currentTime, 0.02);
+      }
+    }
+
+    function ensureContext() {
+      if (!ctxAudio) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        ctxAudio = new AudioCtx();
+        masterGain = ctxAudio.createGain();
+        masterGain.gain.value = muted ? 0 : volume;
+        masterGain.connect(ctxAudio.destination);
+      }
+      if (ctxAudio.state === "suspended") {
+        ctxAudio.resume().catch(() => {});
+      }
+      return ctxAudio;
+    }
+
+    function playTone(freqStart, freqEnd, duration, type = "sine", gainVal = 0.14, delay = 0) {
+      const ac = ensureContext();
+      if (!ac || muted) return;
+
+      const now = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, now);
+      if (freqEnd !== freqStart) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+      }
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(gainVal, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(masterGain);
+
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function startMusic() {
+      if (musicInterval !== null) return;
+      const menuNotes = [220, 261.63, 329.63, 392.0, 329.63, 261.63];
+      const playNotes = [196, 233.08, 293.66, 349.23, 293.66, 233.08];
+
+      musicInterval = setInterval(() => {
+        if (!ctxAudio || ctxAudio.state !== "running" || muted) return;
+        const notes = currentScreen === "playing" ? playNotes : menuNotes;
+        const freq = notes[stepIdx % notes.length];
+        stepIdx += 1;
+        playTone(freq, freq, 0.48, "triangle", 0.045);
+      }, 620);
+    }
+
+    function unlockAndStart() {
+      ensureContext();
+      startMusic();
+    }
+
+    syncUI();
+
+    return {
+      unlockAndStart,
+      update(dt) {
+        if (warningCooldown > 0) {
+          warningCooldown = Math.max(0, warningCooldown - dt);
+        }
+      },
+      toggleMute() {
+        muted = !muted;
+        applyGain();
+        saveAudioPrefs();
+        syncUI();
+      },
+      setVolume(val) {
+        volume = Math.min(1, Math.max(0, val));
+        if (volume > 0 && muted) {
+          muted = false;
+        }
+        applyGain();
+        saveAudioPrefs();
+        syncUI();
+      },
+      playButton() {
+        playTone(520, 760, 0.07, "sine", 0.11);
+      },
+      playScan() {
+        playTone(320, 920, 0.24, "sine", 0.14);
+        playTone(640, 420, 0.2, "triangle", 0.08, 0.12);
+      },
+      playClueDiscovery() {
+        playTone(523.25, 523.25, 0.12, "sine", 0.14, 0);
+        playTone(659.25, 659.25, 0.12, "sine", 0.14, 0.09);
+        playTone(783.99, 783.99, 0.2, "triangle", 0.16, 0.18);
+      },
+      playWarning() {
+        if (warningCooldown > 0) return;
+        warningCooldown = 0.85;
+        playTone(190, 130, 0.18, "sawtooth", 0.11);
+      },
+      playVictory() {
+        playTone(523.25, 523.25, 0.15, "triangle", 0.15, 0);
+        playTone(659.25, 659.25, 0.15, "triangle", 0.15, 0.1);
+        playTone(783.99, 783.99, 0.15, "triangle", 0.15, 0.2);
+        playTone(1046.5, 1046.5, 0.35, "sine", 0.18, 0.3);
+      },
+    };
+  })();
+
+  btnMuteEl.addEventListener("click", () => {
+    audioManager.unlockAndStart();
+    audioManager.toggleMute();
+  });
+
+  volumeSliderEl.addEventListener("input", () => {
+    audioManager.unlockAndStart();
+    audioManager.setVolume(Number(volumeSliderEl.value) / 100);
+  });
+
+  document.getElementById("stage").addEventListener("click", (event) => {
+    audioManager.unlockAndStart();
+    const btn = event.target.closest("button");
+    if (btn && btn.id !== "btn-mute" && !btn.disabled) {
+      audioManager.playButton();
+    }
+  });
 
   const LEVELS = [
     {
@@ -676,6 +850,7 @@
     }
 
     closeInvestigationModal();
+    audioManager.playVictory();
     setScreen("complete");
   }
 
@@ -911,9 +1086,85 @@
   let levelTimer = 90;
   let score = 0;
   let wrongGuesses = 0;
+  let fxParticles = [];
+  let floatingTexts = [];
 
   function addScore(delta) {
     score = Math.max(0, score + delta);
+  }
+
+  function spawnParticles(x, y, color, count = 12) {
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const speed = 45 + Math.random() * 95;
+      fxParticles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        radius: 2.5 + Math.random() * 2.5,
+        color,
+        life: 0.55 + Math.random() * 0.25,
+        maxLife: 0.75,
+      });
+    }
+  }
+
+  function spawnFloatingText(x, y, text, color = "#6ee7b7") {
+    floatingTexts.push({
+      x,
+      y,
+      text,
+      color,
+      life: 1.0,
+      maxLife: 1.0,
+    });
+  }
+
+  function updateEffects(dt) {
+    for (let i = fxParticles.length - 1; i >= 0; i--) {
+      const p = fxParticles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.94;
+      p.vy *= 0.94;
+      p.life -= dt;
+      if (p.life <= 0) {
+        fxParticles.splice(i, 1);
+      }
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
+      ft.y -= 28 * dt;
+      ft.life -= dt;
+      if (ft.life <= 0) {
+        floatingTexts.splice(i, 1);
+      }
+    }
+  }
+
+  function drawEffects() {
+    ctx.save();
+    for (const p of fxParticles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.font = "800 13px system-ui, -apple-system, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const ft of floatingTexts) {
+      ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
+      ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+    }
+    ctx.restore();
   }
 
   const wind = {
@@ -1023,6 +1274,9 @@
           if (!clue.clearedScored) {
             clue.clearedScored = true;
             addScore(75);
+            audioManager.playClueDiscovery();
+            spawnParticles(spot.x, spot.y, "#94a3b8", 12);
+            spawnFloatingText(spot.x, spot.y - 20, "+75 pts", "#cbd5e1");
           }
         }
         ruleOutBtn.classList.add("correct");
@@ -1049,6 +1303,9 @@
             if (clue) {
               if (!clue.sourceIdentified) {
                 addScore(250);
+                audioManager.playClueDiscovery();
+                spawnParticles(spot.x, spot.y, "#fbbf24", 18);
+                spawnFloatingText(spot.x, spot.y - 24, "+250 pts", "#fde68a");
               }
               clue.sourceIdentified = true;
               clue.identifiedSource = sourceName;
@@ -1073,6 +1330,8 @@
             if (!btn.classList.contains("wrong")) {
               wrongGuesses += 1;
               addScore(-50);
+              audioManager.playWarning();
+              spawnFloatingText(spot.x, spot.y - 24, "-50 pts", "#fca5a5");
             }
             btn.classList.add("wrong");
             invFeedbackEl.classList.add("error");
@@ -1126,6 +1385,8 @@
     levelTimer = levelMeta ? levelMeta.timeLimit : 120;
     score = 0;
     wrongGuesses = 0;
+    fxParticles = [];
+    floatingTexts = [];
     isPaused = false;
     pauseScreenEl.classList.add("hidden");
     btnHudPause.textContent = "Pause (P)";
@@ -1170,6 +1431,7 @@
     if (scanner.energy < scanner.activationCost) {
       scanner.bannerText = "Low Scanner Energy — Recharging...";
       scanner.bannerTimer = 1.4;
+      audioManager.playWarning();
       return;
     }
 
@@ -1179,9 +1441,11 @@
     scanner.originX = player.x;
     scanner.originY = player.y;
     scanner.currentRadius = 20;
+    audioManager.playScan();
   }
 
   window.addEventListener("keydown", (event) => {
+    audioManager.unlockAndStart();
     if (isInvestigating) {
       if (event.key === "Escape" || (event.code === "KeyE" && !event.repeat)) {
         event.preventDefault();
@@ -1336,6 +1600,9 @@
             if (!clue.discoveryScored) {
               clue.discoveryScored = true;
               addScore(100);
+              audioManager.playClueDiscovery();
+              spawnParticles(clue.x, clue.y, "#34d399", 16);
+              spawnFloatingText(clue.x, clue.y - 20, "+100 pts", "#6ee7b7");
             }
             scanner.bannerText = `Clue Revealed: ${clue.clueName} (+100 pts)`;
             scanner.bannerTimer = 2.2;
@@ -1430,6 +1697,7 @@
 
     if (insideZone && player.invulnTimer <= 0) {
       player.health = Math.max(0, player.health - 14 * dt);
+      audioManager.playWarning();
     }
 
     // Check moving hazards & vehicles (burst damage + grace invulnerability + gentle knockback)
@@ -1438,6 +1706,9 @@
       player.health = Math.max(0, player.health - damage);
       player.invulnTimer = 1.25;
       player.hitFlash = 0.45;
+      audioManager.playWarning();
+      spawnParticles(player.x, player.y, "#f87171", 12);
+      spawnFloatingText(player.x, player.y - 28, `-${damage}% Safety`, "#fca5a5");
 
       const dx = player.x - sourceX;
       const dy = player.y - sourceY;
@@ -1469,6 +1740,8 @@
 
   function update(dt) {
     elapsed += dt;
+    audioManager.update(dt);
+    updateEffects(dt);
 
     for (const cloud of clouds) {
       cloud.x += cloud.speed * dt;
@@ -2719,6 +2992,7 @@
       drawScanner();
       drawHazards();
       drawPlayer();
+      drawEffects();
       drawScannerHUD();
       drawInvestigationProgress();
       drawSafetyHUD();
@@ -2734,12 +3008,12 @@
       ctx.font = "600 12px system-ui, -apple-system, sans-serif";
       ctx.fillText("Move: WASD / Arrows  |  Scan: SPACE  |  Investigate: E", 18, LOGICAL_HEIGHT - 12);
 
-      // Subtle engine telemetry badge
+      // Subtle engine telemetry badge above audio controls
       ctx.textAlign = "right";
       ctx.textBaseline = "bottom";
       ctx.fillStyle = "rgba(226, 232, 240, 0.78)";
       ctx.font = "600 12px system-ui, -apple-system, sans-serif";
-      ctx.fillText(`${Math.round(gameEngine.fps)} FPS`, LOGICAL_WIDTH - 16, LOGICAL_HEIGHT - 12);
+      ctx.fillText(`${Math.round(gameEngine.fps)} FPS`, LOGICAL_WIDTH - 16, LOGICAL_HEIGHT - 44);
     } else {
       drawEnvironmentalBackground();
     }
