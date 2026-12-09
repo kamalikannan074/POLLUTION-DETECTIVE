@@ -92,6 +92,10 @@
         { id: "l1-barrels", x: 175, y: 440, label: "Dumped Solvent Drums", kind: "barrel", radius: 26 },
         { id: "l1-vent", x: 745, y: 430, label: "Hidden Runoff Ditch", kind: "dump", radius: 26 },
       ],
+      trails: [
+        { id: "l1-water", type: "water", label: "Creek Runoff Current", points: [[395, 325], [435, 375], [505, 435], [465, 505]] },
+        { id: "l1-land", type: "land", label: "Solvent Drum Drag Marks", points: [[170, 265], [175, 355], [175, 440]] },
+      ],
     },
     2: {
       skyTop: "#0284c7",
@@ -118,6 +122,10 @@
         { id: "l2-slick", x: 660, y: 390, label: "Coastal Oil Slick", kind: "slick", radius: 28 },
         { id: "l2-barrels", x: 240, y: 425, label: "Rusted Cargo Barrels", kind: "barrel", radius: 26 },
         { id: "l2-pipe", x: 510, y: 300, label: "Harbor Drain Outfall", kind: "pipe", radius: 26 },
+      ],
+      trails: [
+        { id: "l2-water", type: "water", label: "Pier Oil Drift", points: [[510, 300], [610, 345], [660, 390], [725, 485]] },
+        { id: "l2-land", type: "land", label: "Leaky Forklift Spill", points: [[215, 265], [225, 340], [240, 425]] },
       ],
     },
     3: {
@@ -146,6 +154,10 @@
         { id: "l3-vent", x: 345, y: 315, label: "Unfiltered Exhaust Vent", kind: "vent", radius: 26 },
         { id: "l3-dump", x: 725, y: 340, label: "Slag Ash Pile", kind: "dump", radius: 26 },
         { id: "l3-pipe", x: 185, y: 455, label: "Cooling Water Discharge", kind: "pipe", radius: 26 },
+      ],
+      trails: [
+        { id: "l3-air", type: "air", label: "Foundry Smog Plume", points: [[345, 315], [470, 315], [610, 330], [725, 340]] },
+        { id: "l3-water", type: "water", label: "Thermal Canal Plume", points: [[185, 455], [160, 370], [155, 290]] },
       ],
     },
     4: {
@@ -176,6 +188,10 @@
         { id: "l4-slick", x: 305, y: 410, label: "Algae & Chemical Bloom", kind: "slick", radius: 26 },
         { id: "l4-pipe", x: 675, y: 325, label: "Marsh Seepage Pipe", kind: "pipe", radius: 26 },
       ],
+      trails: [
+        { id: "l4-land", type: "land", label: "Pesticide Mud Trail", points: [[525, 265], [520, 355], [515, 445]] },
+        { id: "l4-water", type: "water", label: "Marsh Bloom Stream", points: [[305, 410], [410, 425], [515, 445]] },
+      ],
     },
     5: {
       skyTop: "#7c2d12",
@@ -202,6 +218,10 @@
         { id: "l5-dump", x: 295, y: 450, label: "Heavy Metal Tailings", kind: "dump", radius: 26 },
         { id: "l5-vent", x: 585, y: 320, label: "Silica Dust Vent", kind: "vent", radius: 26 },
         { id: "l5-slick", x: 775, y: 425, label: "Acidic Quarry Runoff", kind: "slick", radius: 26 },
+      ],
+      trails: [
+        { id: "l5-land", type: "land", label: "Haul Truck Tailings", points: [[220, 265], [260, 365], [295, 450]] },
+        { id: "l5-air", type: "air", label: "Silica Dust Drift", points: [[585, 320], [670, 360], [775, 425]] },
       ],
     },
     6: {
@@ -232,6 +252,11 @@
         { id: "l6-barrels", x: 175, y: 445, label: "Pressurized Waste Vats", kind: "barrel", radius: 26 },
         { id: "l6-vent", x: 775, y: 425, label: "Toxic Scrubber Bypass", kind: "vent", radius: 26 },
         { id: "l6-slick", x: 615, y: 465, label: "Containment Breach", kind: "slick", radius: 26 },
+      ],
+      trails: [
+        { id: "l6-water", type: "water", label: "Canal Chemical Discharge", points: [[465, 320], [490, 395], [465, 500]] },
+        { id: "l6-land", type: "land", label: "Vat Leakage Tracks", points: [[180, 265], [180, 355], [175, 445]] },
+        { id: "l6-air", type: "air", label: "Toxic Vapor Cloud", points: [[775, 265], [775, 345], [775, 425], [615, 465]] },
       ],
     },
   };
@@ -436,6 +461,8 @@
   };
 
   let activeClues = [];
+  let activeTrails = [];
+  let followedTrail = null;
 
   function resetScannerAndClues(levelId) {
     scanner.energy = scanner.maxEnergy;
@@ -454,6 +481,40 @@
       revealed: false,
       revealFlash: 0,
     }));
+
+    activeTrails = (map.trails || []).map((trail) => ({
+      ...trail,
+      followed: false,
+      activeFollow: false,
+    }));
+    followedTrail = null;
+  }
+
+  function pointToSegmentDistance(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function updateTrails() {
+    followedTrail = null;
+    for (const trail of activeTrails) {
+      let minDist = Infinity;
+      for (let i = 0; i < trail.points.length - 1; i++) {
+        const [x1, y1] = trail.points[i];
+        const [x2, y2] = trail.points[i + 1];
+        const dist = pointToSegmentDistance(player.x, player.y, x1, y1, x2, y2);
+        if (dist < minDist) minDist = dist;
+      }
+      trail.activeFollow = minDist <= 30;
+      if (trail.activeFollow) {
+        trail.followed = true;
+        followedTrail = trail;
+      }
+    }
   }
 
   function activateScanner() {
@@ -640,6 +701,7 @@
     if (currentScreen === "playing") {
       updatePlayer(dt);
       updateScanner(dt);
+      updateTrails();
     }
   }
 
@@ -968,6 +1030,102 @@
     ctx.restore();
   }
 
+  function drawTrail(trail) {
+    const pts = trail.points;
+    if (!pts || pts.length < 2) return;
+
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    const tracePath = () => {
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) {
+        ctx.lineTo(pts[i][0], pts[i][1]);
+      }
+    };
+
+    if (trail.type === "water") {
+      // Water pollution: sickly lime-teal slick ribbon + animated flow droplets
+      ctx.strokeStyle = trail.activeFollow ? "rgba(163, 230, 53, 0.55)" : "rgba(132, 204, 22, 0.36)";
+      ctx.lineWidth = trail.activeFollow ? 18 : 14;
+      tracePath();
+      ctx.stroke();
+
+      ctx.strokeStyle = trail.activeFollow ? "#bef264" : "#2dd4bf";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([10, 14]);
+      ctx.lineDashOffset = -elapsed * 32;
+      tracePath();
+      ctx.stroke();
+    } else if (trail.type === "air") {
+      // Air pollution: drifting smoky haze + floating toxic puffs along path
+      ctx.strokeStyle = trail.activeFollow ? "rgba(226, 232, 240, 0.42)" : "rgba(148, 163, 184, 0.25)";
+      ctx.lineWidth = trail.activeFollow ? 24 : 20;
+      tracePath();
+      ctx.stroke();
+
+      ctx.strokeStyle = trail.activeFollow ? "rgba(251, 146, 60, 0.8)" : "rgba(203, 213, 225, 0.55)";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([4, 14]);
+      ctx.lineDashOffset = -elapsed * 26;
+      tracePath();
+      ctx.stroke();
+
+      // Animated drifting smoke puffs along segments
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x1, y1] = pts[i];
+        const [x2, y2] = pts[i + 1];
+        const t = ((elapsed * 0.45 + i * 0.37) % 1);
+        const px = x1 + (x2 - x1) * t;
+        const py = y1 + (y2 - y1) * t - Math.sin(elapsed * 2 + i) * 4;
+        ctx.fillStyle = trail.activeFollow ? "rgba(253, 186, 116, 0.45)" : "rgba(203, 213, 225, 0.35)";
+        ctx.beginPath();
+        ctx.arc(px, py, 8 + t * 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      // Land pollution: stained chemical sludge tracks & hazard specks
+      ctx.strokeStyle = trail.activeFollow ? "rgba(234, 179, 8, 0.52)" : "rgba(161, 98, 7, 0.36)";
+      ctx.lineWidth = trail.activeFollow ? 14 : 11;
+      tracePath();
+      ctx.stroke();
+
+      ctx.strokeStyle = trail.activeFollow ? "#fde047" : "#a3e635";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6, 10]);
+      ctx.lineDashOffset = -elapsed * 20;
+      tracePath();
+      ctx.stroke();
+    }
+
+    // Directional guide chevrons when player is following the trail
+    if (trail.activeFollow) {
+      ctx.setLineDash([]);
+      ctx.strokeStyle = "#ecfdf5";
+      ctx.lineWidth = 2.5;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x1, y1] = pts[i];
+        const [x2, y2] = pts[i + 1];
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(-6, -5);
+        ctx.lineTo(4, 0);
+        ctx.lineTo(-6, 5);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    ctx.restore();
+  }
+
   function drawLevelMap(levelId) {
     const map = LEVEL_MAPS[levelId] || LEVEL_MAPS[1];
 
@@ -1007,6 +1165,11 @@
     }
     for (const road of map.roads) {
       drawRoad(road);
+    }
+
+    // Pollution Trails (connecting affected areas)
+    for (const trail of activeTrails) {
+      drawTrail(trail);
     }
 
     // Factories
@@ -1288,6 +1451,29 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(scanner.bannerText, LOGICAL_WIDTH / 2, by + 14);
+    }
+
+    // Active trail-following indicator
+    if (followedTrail) {
+      const typeLabel = followedTrail.type.toUpperCase();
+      const trailMsg = `Following ${typeLabel} Trail: ${followedTrail.label}`;
+      ctx.font = "700 12px system-ui, -apple-system, sans-serif";
+      const tw = ctx.measureText(trailMsg).width + 28;
+      const tx = LOGICAL_WIDTH / 2 - tw / 2;
+      const ty = panelY - 32;
+
+      ctx.fillStyle = "rgba(6, 78, 59, 0.88)";
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(tx, ty, tw, 24, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ecfdf5";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(trailMsg, LOGICAL_WIDTH / 2, ty + 12);
     }
 
     ctx.restore();
