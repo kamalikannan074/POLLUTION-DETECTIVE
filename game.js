@@ -353,6 +353,7 @@
     currentLevel = level;
     hudLevelLabel.textContent = getLevelLabel(level);
     resetPlayer();
+    resetScannerAndClues(level);
     setScreen("playing");
   }
 
@@ -418,9 +419,70 @@
     player.dust = [];
   }
 
+  const scanner = {
+    energy: 100,
+    maxEnergy: 100,
+    activationCost: 25,
+    rechargeRate: 18,
+    maxRadius: 155,
+    duration: 0.75,
+    active: false,
+    timer: 0,
+    originX: 0,
+    originY: 0,
+    currentRadius: 0,
+    bannerText: "",
+    bannerTimer: 0,
+  };
+
+  let activeClues = [];
+
+  function resetScannerAndClues(levelId) {
+    scanner.energy = scanner.maxEnergy;
+    scanner.active = false;
+    scanner.timer = 0;
+    scanner.currentRadius = 0;
+    scanner.bannerText = "";
+    scanner.bannerTimer = 0;
+
+    const map = LEVEL_MAPS[levelId] || LEVEL_MAPS[1];
+    activeClues = map.hotspots.map((spot) => ({
+      id: spot.id,
+      x: spot.x,
+      y: spot.y,
+      clueName: spot.label,
+      revealed: false,
+      revealFlash: 0,
+    }));
+  }
+
+  function activateScanner() {
+    if (scanner.active) return;
+
+    if (scanner.energy < scanner.activationCost) {
+      scanner.bannerText = "Low Scanner Energy — Recharging...";
+      scanner.bannerTimer = 1.4;
+      return;
+    }
+
+    scanner.energy -= scanner.activationCost;
+    scanner.active = true;
+    scanner.timer = 0;
+    scanner.originX = player.x;
+    scanner.originY = player.y;
+    scanner.currentRadius = 20;
+  }
+
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && currentScreen !== "menu") {
       setScreen("menu");
+      return;
+    }
+    if (currentScreen === "playing" && event.code === "Space") {
+      event.preventDefault();
+      if (!event.repeat) {
+        activateScanner();
+      }
       return;
     }
     if (currentScreen === "playing" && MOVEMENT_KEYS.has(event.code)) {
@@ -522,6 +584,42 @@
     }
   }
 
+  function updateScanner(dt) {
+    if (!scanner.active) {
+      scanner.energy = Math.min(scanner.maxEnergy, scanner.energy + scanner.rechargeRate * dt);
+    } else {
+      scanner.timer += dt;
+      const progress = Math.min(scanner.timer / scanner.duration, 1);
+      scanner.currentRadius = 20 + progress * (scanner.maxRadius - 20);
+
+      for (const clue of activeClues) {
+        if (!clue.revealed) {
+          const dist = Math.hypot(clue.x - scanner.originX, clue.y - scanner.originY);
+          if (dist <= scanner.currentRadius) {
+            clue.revealed = true;
+            clue.revealFlash = 1;
+            scanner.bannerText = `Clue Revealed: ${clue.clueName}`;
+            scanner.bannerTimer = 2.2;
+          }
+        }
+      }
+
+      if (progress >= 1) {
+        scanner.active = false;
+      }
+    }
+
+    for (const clue of activeClues) {
+      if (clue.revealFlash > 0) {
+        clue.revealFlash = Math.max(0, clue.revealFlash - dt * 1.5);
+      }
+    }
+
+    if (scanner.bannerTimer > 0) {
+      scanner.bannerTimer = Math.max(0, scanner.bannerTimer - dt);
+    }
+  }
+
   function update(dt) {
     elapsed += dt;
 
@@ -541,6 +639,7 @@
 
     if (currentScreen === "playing") {
       updatePlayer(dt);
+      updateScanner(dt);
     }
   }
 
@@ -1042,6 +1141,158 @@
     ctx.restore();
   }
 
+  function drawScanner() {
+    // Subtle passive scanner reach guide around detective
+    ctx.save();
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.16)";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 8]);
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, scanner.maxRadius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Active expanding sonar wave
+    if (scanner.active) {
+      const progress = Math.min(scanner.timer / scanner.duration, 1);
+      const alpha = (1 - progress) * 0.85;
+
+      ctx.save();
+      const grad = ctx.createRadialGradient(
+        scanner.originX,
+        scanner.originY,
+        Math.max(4, scanner.currentRadius * 0.25),
+        scanner.originX,
+        scanner.originY,
+        scanner.currentRadius
+      );
+      grad.addColorStop(0, "rgba(56, 189, 248, 0)");
+      grad.addColorStop(0.75, `rgba(56, 189, 248, ${(alpha * 0.22).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(52, 211, 153, ${(alpha * 0.45).toFixed(3)})`);
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(scanner.originX, scanner.originY, scanner.currentRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = `rgba(125, 211, 252, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(scanner.originX, scanner.originY, scanner.currentRadius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Revealed pollution clue markers
+    for (const clue of activeClues) {
+      if (!clue.revealed) continue;
+
+      ctx.save();
+      ctx.translate(clue.x, clue.y);
+
+      if (clue.revealFlash > 0) {
+        const burstRadius = 28 + (1 - clue.revealFlash) * 26;
+        ctx.strokeStyle = `rgba(52, 211, 153, ${clue.revealFlash.toFixed(3)})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, burstRadius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Glowing clue badge above revealed hotspot
+      ctx.fillStyle = "rgba(6, 95, 70, 0.9)";
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-24, -44, 48, 16, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ecfdf5";
+      ctx.font = "700 9px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("CLUE", 0, -36);
+
+      ctx.restore();
+    }
+  }
+
+  function drawScannerHUD() {
+    const barW = 200;
+    const barH = 10;
+    const panelW = 240;
+    const panelH = 44;
+    const panelX = LOGICAL_WIDTH / 2 - panelW / 2;
+    const panelY = LOGICAL_HEIGHT - panelH - 10;
+    const barX = panelX + 20;
+    const barY = panelY + 24;
+
+    const revealedCount = activeClues.filter((c) => c.revealed).length;
+    const energyPct = Math.round((scanner.energy / scanner.maxEnergy) * 100);
+    const hasEnough = scanner.energy >= scanner.activationCost;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.3)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(panelX, panelY, panelW, panelH, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "600 11px system-ui, -apple-system, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`Scanner: ${energyPct}%`, barX, panelY + 12);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#6ee7b7";
+    ctx.fillText(`Clues: ${revealedCount}/${activeClues.length}`, panelX + panelW - 20, panelY + 12);
+
+    // Track
+    ctx.fillStyle = "rgba(51, 65, 85, 0.9)";
+    ctx.beginPath();
+    ctx.roundRect(barX, barY, barW, barH, 5);
+    ctx.fill();
+
+    // Fill
+    ctx.fillStyle = hasEnough ? "#38bdf8" : "#f59e0b";
+    const fillW = Math.max(0, (scanner.energy / scanner.maxEnergy) * barW);
+    if (fillW > 0) {
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, fillW, barH, 5);
+      ctx.fill();
+    }
+
+    // Floating clue/energy banner
+    if (scanner.bannerTimer > 0 && scanner.bannerText) {
+      const bannerAlpha = Math.min(1, scanner.bannerTimer * 1.5);
+      ctx.globalAlpha = bannerAlpha;
+      ctx.font = "700 13px system-ui, -apple-system, sans-serif";
+      const textW = ctx.measureText(scanner.bannerText).width;
+      const bw = textW + 32;
+      const bx = LOGICAL_WIDTH / 2 - bw / 2;
+      const by = 60;
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, 28, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#e0f2fe";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(scanner.bannerText, LOGICAL_WIDTH / 2, by + 14);
+    }
+
+    ctx.restore();
+  }
+
   function render() {
     ctx.setTransform(canvasScaleX, 0, 0, canvasScaleY, 0, 0);
     ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
@@ -1049,14 +1300,16 @@
     if (currentScreen === "playing") {
       drawLevelMap(currentLevel);
       drawArenaBounds();
+      drawScanner();
       drawPlayer();
+      drawScannerHUD();
 
       // Subtle control hint at bottom-left
       ctx.textAlign = "left";
       ctx.textBaseline = "bottom";
       ctx.fillStyle = "rgba(248, 250, 252, 0.85)";
-      ctx.font = "600 13px system-ui, -apple-system, sans-serif";
-      ctx.fillText("Move: WASD / Arrow Keys", 18, LOGICAL_HEIGHT - 12);
+      ctx.font = "600 12px system-ui, -apple-system, sans-serif";
+      ctx.fillText("Move: WASD / Arrows  |  Scan: SPACE", 18, LOGICAL_HEIGHT - 12);
 
       // Subtle engine telemetry badge
       ctx.textAlign = "right";
