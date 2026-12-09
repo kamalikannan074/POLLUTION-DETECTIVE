@@ -356,9 +356,13 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return { unlockedLevel: 1, completedLevels: [], bestStars: {}, bestScores: {} };
       const parsed = JSON.parse(raw);
+      const unlocked = Math.min(Math.max(Number(parsed.unlockedLevel) || 1, 1), LEVELS.length);
+      const completed = Array.isArray(parsed.completedLevels)
+        ? parsed.completedLevels.filter((id) => Number.isInteger(id) && id >= 1 && id <= unlocked)
+        : [];
       return {
-        unlockedLevel: Math.min(Math.max(Number(parsed.unlockedLevel) || 1, 1), LEVELS.length),
-        completedLevels: Array.isArray(parsed.completedLevels) ? parsed.completedLevels : [],
+        unlockedLevel: unlocked,
+        completedLevels: completed,
         bestStars: parsed.bestStars && typeof parsed.bestStars === "object" ? parsed.bestStars : {},
         bestScores: parsed.bestScores && typeof parsed.bestScores === "object" ? parsed.bestScores : {},
       };
@@ -426,7 +430,12 @@
 
       const padded = String(level.id).padStart(2, "0");
       const diffClass = `difficulty-${level.difficulty.toLowerCase()}`;
-      const statusText = isLocked ? "Locked" : isCompleted ? "Completed" : "Available";
+      const bestScore = bestScores[level.id] || 0;
+      const statusText = isLocked
+        ? "Locked"
+        : isCompleted
+          ? (bestScore > 0 ? `Replay • ${bestScore} pts` : "Completed (Replay)")
+          : "Available";
       const earnedStars = bestStars[level.id] || 0;
       const starString = earnedStars > 0
         ? "★".repeat(earnedStars) + "☆".repeat(3 - earnedStars)
@@ -502,18 +511,30 @@
   }
 
   function openStory(level) {
-    if (level > unlockedLevel) return;
-    pendingLevel = level;
+    const id = Number(level);
+    if (!Number.isInteger(id) || id < 1 || id > unlockedLevel || id > LEVELS.length) return;
+    pendingLevel = id;
     setScreen("story");
   }
 
   function startGame(level) {
-    if (level > unlockedLevel) return;
-    currentLevel = level;
-    hudLevelLabel.textContent = getLevelLabel(level);
+    const id = Number(level);
+    if (!Number.isInteger(id) || id < 1 || id > unlockedLevel || id > LEVELS.length) return;
+    currentLevel = id;
+    hudLevelLabel.textContent = getLevelLabel(id);
     resetPlayer();
-    resetScannerAndClues(level);
+    resetScannerAndClues(id);
     setScreen("playing");
+  }
+
+  function checkLevelCompletion() {
+    const requiredClues = activeClues.filter((c) => !c.isMisleading);
+    const solvedCount = requiredClues.filter((c) => c.sourceIdentified).length;
+    return {
+      solvedCount,
+      totalCount: requiredClues.length,
+      isComplete: requiredClues.length > 0 && solvedCount === requiredClues.length,
+    };
   }
 
   function showLevelCompleteScreen(levelId) {
@@ -958,9 +979,8 @@
               clue.sourceIdentified = true;
               clue.identifiedSource = sourceName;
             }
-            const requiredClues = activeClues.filter((c) => !c.isMisleading);
-            const solvedCount = requiredClues.filter((c) => c.sourceIdentified).length;
-            if (solvedCount === requiredClues.length) {
+            const { solvedCount, totalCount, isComplete } = checkLevelCompletion();
+            if (isComplete) {
               invFeedbackEl.textContent = `Confirmed: ${sourceName} (+250 pts)! All true sources identified!`;
               scanner.bannerText = "Case Solved! True Pollution Source Identified!";
               scanner.bannerTimer = 3.0;
@@ -971,7 +991,7 @@
                 }
               }, 700);
             } else {
-              invFeedbackEl.textContent = `Confirmed: ${sourceName} (+250 pts) — ${solvedCount}/${requiredClues.length} sources identified.`;
+              invFeedbackEl.textContent = `Confirmed: ${sourceName} (+250 pts) — ${solvedCount}/${totalCount} sources identified.`;
             }
           } else {
             if (!btn.classList.contains("wrong")) {
