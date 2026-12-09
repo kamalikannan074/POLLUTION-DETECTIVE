@@ -958,18 +958,6 @@
       sources: ["Old Mill Drain", "Park Fountain", "Rainwater Culvert"],
       correctSource: "Old Mill Drain",
     },
-    "l1-barrels": {
-      pollutionType: "Land Pollution",
-      clueText: "Unlabeled steel drums with corroded seals are leaking industrial solvent into the riverbank soil.",
-      sources: ["Old Mill Storage", "Campsite Trash", "Ranger Outpost"],
-      correctSource: "Old Mill Storage",
-    },
-    "l1-vent": {
-      pollutionType: "Land Pollution",
-      clueText: "A freshly dug runoff trench carries grey chemical sediment away from the access road.",
-      sources: ["Illegal Dump Truck", "Forest Spring", "Beaver Dam"],
-      correctSource: "Illegal Dump Truck",
-    },
     "l2-slick": {
       pollutionType: "Misleading Signal (Water)",
       clueText: "A thin rainbow sheen near the pier — lab readings show harmless trace fuel from passing ferries, not the main industrial spill.",
