@@ -28,15 +28,20 @@
   const invChoicesEl = document.getElementById("inv-choices");
   const invFeedbackEl = document.getElementById("inv-feedback");
   const btnInvClose = document.getElementById("btn-inv-close");
+  const completeScreenEl = document.getElementById("level-complete-screen");
+  const completeTitleEl = document.getElementById("complete-title");
+  const completeSummaryEl = document.getElementById("complete-summary");
+  const completeUnlockBadgeEl = document.getElementById("complete-unlock-badge");
+  const btnCompleteNext = document.getElementById("btn-complete-next");
 
   const STORAGE_KEY = "pollution_detective_progress";
 
   const LEVELS = [
     {
       id: 1,
-      name: "Willow Creek",
+      name: "The First Clue",
       difficulty: "Easy",
-      description: "Trace mysterious runoff polluting the forest stream.",
+      description: "Tutorial: Trace runoff in Willow Creek to its main pollution source.",
     },
     {
       id: 2,
@@ -96,12 +101,9 @@
       ],
       hotspots: [
         { id: "l1-pipe", x: 395, y: 325, label: "Leaking Creek Pipe", kind: "pipe", radius: 26 },
-        { id: "l1-barrels", x: 175, y: 440, label: "Dumped Solvent Drums", kind: "barrel", radius: 26 },
-        { id: "l1-vent", x: 745, y: 430, label: "Hidden Runoff Ditch", kind: "dump", radius: 26 },
       ],
       trails: [
-        { id: "l1-water", type: "water", label: "Creek Runoff Current", points: [[395, 325], [435, 375], [505, 435], [465, 505]] },
-        { id: "l1-land", type: "land", label: "Solvent Drum Drag Marks", points: [[170, 265], [175, 355], [175, 440]] },
+        { id: "l1-water", type: "water", label: "Creek Runoff Current", points: [[205, 265], [310, 300], [395, 325], [460, 415]] },
       ],
     },
     2: {
@@ -373,6 +375,7 @@
     instructionsEl.classList.toggle("hidden", screen !== "instructions");
     levelsEl.classList.toggle("hidden", screen !== "levels");
     hudEl.classList.toggle("hidden", screen !== "playing");
+    completeScreenEl.classList.toggle("hidden", screen !== "complete");
   }
 
   function openStory(level) {
@@ -390,15 +393,39 @@
     setScreen("playing");
   }
 
-  function completeLevel(levelId) {
+  function showLevelCompleteScreen(levelId) {
     if (!completedLevels.includes(levelId)) {
       completedLevels.push(levelId);
     }
-    if (levelId >= unlockedLevel && unlockedLevel < LEVELS.length) {
+    const newlyUnlocked = levelId >= unlockedLevel && unlockedLevel < LEVELS.length;
+    if (newlyUnlocked) {
       unlockedLevel = levelId + 1;
     }
     saveProgress();
-    setScreen("levels");
+
+    const levelObj = LEVELS.find((l) => l.id === levelId);
+    const nextLevelObj = LEVELS.find((l) => l.id === levelId + 1);
+    const padded = String(levelId).padStart(2, "0");
+
+    completeTitleEl.textContent = `Level ${padded} Complete!`;
+    completeSummaryEl.textContent = levelId === 1
+      ? `You traced the Willow Creek runoff and identified the main pollution source: Old Mill Drain.`
+      : `All ${activeClues.length} suspicious pollution sources in ${levelObj ? levelObj.name : "this zone"} have been identified.`;
+
+    if (nextLevelObj) {
+      completeUnlockBadgeEl.textContent = `Unlocked: Level ${String(nextLevelObj.id).padStart(2, "0")} — ${nextLevelObj.name}`;
+      btnCompleteNext.classList.remove("hidden");
+    } else {
+      completeUnlockBadgeEl.textContent = "All Investigations Complete — Greenhaven Restored!";
+      btnCompleteNext.classList.add("hidden");
+    }
+
+    closeInvestigationModal();
+    setScreen("complete");
+  }
+
+  function completeLevel(levelId) {
+    showLevelCompleteScreen(levelId);
   }
 
   document.getElementById("btn-start").addEventListener("click", () => openStory(1));
@@ -410,6 +437,11 @@
   document.getElementById("btn-levels-back").addEventListener("click", () => setScreen("menu"));
   document.getElementById("btn-hud-menu").addEventListener("click", () => setScreen("menu"));
   document.getElementById("btn-complete-level").addEventListener("click", () => completeLevel(currentLevel));
+  document.getElementById("btn-complete-levels").addEventListener("click", () => setScreen("levels"));
+  btnCompleteNext.addEventListener("click", () => {
+    const nextId = Math.min(currentLevel + 1, LEVELS.length);
+    startGame(nextId);
+  });
 
   const ARENA_BOUNDS = {
     left: 48,
@@ -648,6 +680,12 @@
             invFeedbackEl.textContent = `Confirmed: ${sourceName}! All sources identified — case solved!`;
             scanner.bannerText = "Case Solved! All Suspicious Sources Identified!";
             scanner.bannerTimer = 3.0;
+            const completedId = currentLevel;
+            setTimeout(() => {
+              if (currentScreen === "playing" && currentLevel === completedId) {
+                showLevelCompleteScreen(completedId);
+              }
+            }, 700);
           } else {
             invFeedbackEl.textContent = `Confirmed: ${sourceName} logged (${solvedCount}/${activeClues.length} sources identified).`;
           }
@@ -1769,6 +1807,54 @@
     ctx.restore();
   }
 
+  function drawTutorialGuide() {
+    if (currentLevel !== 1) return;
+
+    const mainClue = activeClues[0];
+    const hasMoved = Math.hypot(player.x - LOGICAL_WIDTH / 2, player.y - 410) > 35;
+    const hasScanned = mainClue && mainClue.revealed;
+    const hasInvestigated = mainClue && mainClue.investigated;
+    const hasIdentified = mainClue && mainClue.sourceIdentified;
+
+    let stepNum = 1;
+    let prompt = "Tutorial 1/4: Move toward Willow Creek using WASD or Arrow Keys.";
+
+    if (hasIdentified) {
+      stepNum = 4;
+      prompt = "Tutorial Complete! Main pollution source identified.";
+    } else if (hasInvestigated) {
+      stepNum = 4;
+      prompt = "Tutorial 4/4: Select the true pollution source in the Clue Analysis.";
+    } else if (hasScanned) {
+      stepNum = 3;
+      prompt = "Tutorial 3/4: Walk to the Leaking Creek Pipe and press E to investigate.";
+    } else if (hasMoved) {
+      stepNum = 2;
+      prompt = "Tutorial 2/4: Press SPACE near the creek to scan for hidden clues.";
+    }
+
+    ctx.save();
+    ctx.font = "600 12px system-ui, -apple-system, sans-serif";
+    const textW = ctx.measureText(prompt).width;
+    const boxW = textW + 34;
+    const boxX = LOGICAL_WIDTH / 2 - boxW / 2;
+    const boxY = 14;
+
+    ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
+    ctx.strokeStyle = stepNum === 2 ? "#38bdf8" : "#34d399";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(boxX, boxY, boxW, 30, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = stepNum === 2 ? "#7dd3fc" : "#a7f3d0";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(prompt, LOGICAL_WIDTH / 2, boxY + 15);
+    ctx.restore();
+  }
+
   function render() {
     ctx.setTransform(canvasScaleX, 0, 0, canvasScaleY, 0, 0);
     ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
@@ -1780,6 +1866,7 @@
       drawPlayer();
       drawScannerHUD();
       drawInvestigationProgress();
+      drawTutorialGuide();
 
       // Subtle control hint at bottom-left
       ctx.textAlign = "left";

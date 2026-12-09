@@ -518,6 +518,28 @@ kbd {
   color: #fca5a5;
 }
 
+.complete-card {
+  width: min(90%, 500px);
+  text-align: center;
+  gap: 14px;
+}
+
+.complete-summary {
+  font-size: 0.94rem;
+  line-height: 1.45;
+  color: #e2e8f0;
+}
+
+.complete-unlock-badge {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
 #hud-overlay {
   position: absolute;
   top: 14px;

@@ -131,6 +131,20 @@
           <p id="inv-feedback" class="inv-feedback"></p>
         </div>
       </section>
+
+      <!-- Level Completion Screen -->
+      <section id="level-complete-screen" class="ui-overlay hidden" aria-label="Level Complete">
+        <div class="panel-card complete-card">
+          <p class="brand-kicker">CASE CLOSED</p>
+          <h2 id="complete-title">Level 01 Complete!</h2>
+          <p id="complete-summary" class="complete-summary"></p>
+          <div id="complete-unlock-badge" class="complete-unlock-badge"></div>
+          <div class="story-actions">
+            <button id="btn-complete-levels" class="menu-btn" type="button">Level Select</button>
+            <button id="btn-complete-next" class="menu-btn menu-btn-primary" type="button">Next Level</button>
+          </div>
+        </div>
+      </section>
     </div>
   </main>
   <script src="game.js" defer></script>
