@@ -45,9 +45,9 @@
     },
     {
       id: 2,
-      name: "Harbor Docks",
+      name: "Confusing Signals",
       difficulty: "Easy",
-      description: "Investigate oil slicks and coastal waste near the pier.",
+      description: "Sift through competing hazard signals and misleading clues at Harbor Docks.",
     },
     {
       id: 3,
@@ -128,13 +128,15 @@
         { x: 870, y: 315, scale: 0.95, color: "#0f766e" },
       ],
       hotspots: [
-        { id: "l2-slick", x: 660, y: 390, label: "Coastal Oil Slick", kind: "slick", radius: 28 },
+        { id: "l2-slick", x: 660, y: 390, label: "Coastal Oil Sheen", kind: "slick", radius: 28 },
         { id: "l2-barrels", x: 240, y: 425, label: "Rusted Cargo Barrels", kind: "barrel", radius: 26 },
-        { id: "l2-pipe", x: 510, y: 300, label: "Harbor Drain Outfall", kind: "pipe", radius: 26 },
+        { id: "l2-vent", x: 350, y: 310, label: "Dockside Steam Vent", kind: "vent", radius: 26 },
+        { id: "l2-pipe", x: 515, y: 305, label: "Harbor Drain Outfall", kind: "pipe", radius: 26 },
       ],
       trails: [
-        { id: "l2-water", type: "water", label: "Pier Oil Drift", points: [[510, 300], [610, 345], [660, 390], [725, 485]] },
-        { id: "l2-land", type: "land", label: "Leaky Forklift Spill", points: [[215, 265], [225, 340], [240, 425]] },
+        { id: "l2-water", type: "water", label: "Harbor Bilge Current", points: [[475, 265], [515, 305], [610, 355], [660, 390], [725, 485]] },
+        { id: "l2-land", type: "land", label: "Warehouse Rust Tracks", points: [[215, 265], [225, 340], [240, 425]] },
+        { id: "l2-air", type: "air", label: "Pier Boiler Steam", points: [[280, 255], [350, 310], [455, 365]] },
       ],
     },
     3: {
@@ -407,10 +409,15 @@
     const nextLevelObj = LEVELS.find((l) => l.id === levelId + 1);
     const padded = String(levelId).padStart(2, "0");
 
+    const requiredTotal = activeClues.filter((c) => !c.isMisleading).length;
     completeTitleEl.textContent = `Level ${padded} Complete!`;
-    completeSummaryEl.textContent = levelId === 1
-      ? `You traced the Willow Creek runoff and identified the main pollution source: Old Mill Drain.`
-      : `All ${activeClues.length} suspicious pollution sources in ${levelObj ? levelObj.name : "this zone"} have been identified.`;
+    if (levelId === 1) {
+      completeSummaryEl.textContent = "You traced the Willow Creek runoff and identified the main pollution source: Old Mill Drain.";
+    } else if (levelId === 2) {
+      completeSummaryEl.textContent = "You saw through the misleading harbor signals and traced the main spill to Dock Depot Bilge.";
+    } else {
+      completeSummaryEl.textContent = `All ${requiredTotal} true pollution sources in ${levelObj ? levelObj.name : "this zone"} have been identified.`;
+    }
 
     if (nextLevelObj) {
       completeUnlockBadgeEl.textContent = `Unlocked: Level ${String(nextLevelObj.id).padStart(2, "0")} — ${nextLevelObj.name}`;
@@ -520,21 +527,24 @@
       correctSource: "Illegal Dump Truck",
     },
     "l2-slick": {
-      pollutionType: "Water Pollution",
-      clueText: "An iridescent crude-oil sheen is drifting out from the pier pilings toward the harbor bay.",
-      sources: ["Dock Depot Tanker", "Fishing Rowboat", "Lighthouse Beacon"],
-      correctSource: "Dock Depot Tanker",
+      pollutionType: "Misleading Signal (Water)",
+      clueText: "A thin rainbow sheen near the pier — lab readings show harmless trace fuel from passing ferries, not the main industrial spill.",
+      isMisleading: true,
     },
     "l2-barrels": {
-      pollutionType: "Land Pollution",
-      clueText: "Rusted cargo barrels stamped with 'Marine Degreaser' are leaking onto the concrete dock.",
-      sources: ["Pier Warehouse", "Seafood Market", "Harbor Ferry"],
-      correctSource: "Pier Warehouse",
+      pollutionType: "Misleading Signal (Land)",
+      clueText: "Hazard-striped cargo drums sit beside the road, but their seals are intact and only rainwater pooled on the lids.",
+      isMisleading: true,
+    },
+    "l2-vent": {
+      pollutionType: "Misleading Signal (Air)",
+      clueText: "Thick white vapor is drifting over the pier, but sensor readings confirm it is clean boiler steam.",
+      isMisleading: true,
     },
     "l2-pipe": {
-      pollutionType: "Water Pollution",
-      clueText: "Oily bilge water is bypassing the harbor filter and pouring out of the main storm pipe.",
-      sources: ["Dock Depot Bilge", "Tidal Wave", "Coast Guard Buoy"],
+      pollutionType: "Water Pollution (Main Source)",
+      clueText: "Concentrated oily bilge discharge is bypassing the harbor filter and pouring out of the main outfall pipe.",
+      sources: ["Dock Depot Bilge", "Pier Warehouse", "Harbor Ferry"],
       correctSource: "Dock Depot Bilge",
     },
     "l3-vent": {
@@ -652,51 +662,73 @@
 
     if (clue && clue.sourceIdentified) {
       invFeedbackEl.textContent = `Confirmed Source: ${clue.identifiedSource}`;
+    } else if (clue && clue.cleared) {
+      invFeedbackEl.textContent = "False Lead ruled out — keep looking for the true source.";
+    } else if (details.isMisleading) {
+      invFeedbackEl.textContent = "This signal is a false alarm. Rule it out and check other clues.";
     } else {
       invFeedbackEl.textContent = "Select the suspicious source responsible for this pollution.";
     }
 
     invChoicesEl.innerHTML = "";
-    for (const sourceName of details.sources) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "inv-choice-btn";
-      btn.textContent = sourceName;
-
-      if (clue && clue.sourceIdentified && sourceName === details.correctSource) {
-        btn.classList.add("correct");
-      }
-
-      btn.addEventListener("click", () => {
-        if (sourceName === details.correctSource) {
-          btn.classList.add("correct");
-          invFeedbackEl.classList.remove("error");
-          if (clue) {
-            clue.sourceIdentified = true;
-            clue.identifiedSource = sourceName;
-          }
-          const solvedCount = activeClues.filter((c) => c.sourceIdentified).length;
-          if (solvedCount === activeClues.length) {
-            invFeedbackEl.textContent = `Confirmed: ${sourceName}! All sources identified — case solved!`;
-            scanner.bannerText = "Case Solved! All Suspicious Sources Identified!";
-            scanner.bannerTimer = 3.0;
-            const completedId = currentLevel;
-            setTimeout(() => {
-              if (currentScreen === "playing" && currentLevel === completedId) {
-                showLevelCompleteScreen(completedId);
-              }
-            }, 700);
-          } else {
-            invFeedbackEl.textContent = `Confirmed: ${sourceName} logged (${solvedCount}/${activeClues.length} sources identified).`;
-          }
-        } else {
-          btn.classList.add("wrong");
-          invFeedbackEl.classList.add("error");
-          invFeedbackEl.textContent = "Not quite — check the clue analysis and nearby pollution trail.";
+    if (details.isMisleading) {
+      const ruleOutBtn = document.createElement("button");
+      ruleOutBtn.type = "button";
+      ruleOutBtn.className = `inv-choice-btn${clue && clue.cleared ? " correct" : ""}`;
+      ruleOutBtn.textContent = clue && clue.cleared ? "False Lead Ruled Out" : "Rule Out False Lead";
+      ruleOutBtn.addEventListener("click", () => {
+        if (clue) {
+          clue.cleared = true;
         }
+        ruleOutBtn.classList.add("correct");
+        ruleOutBtn.textContent = "False Lead Ruled Out";
+        invFeedbackEl.classList.remove("error");
+        invFeedbackEl.textContent = "False Lead ruled out — keep investigating the remaining signals!";
       });
+      invChoicesEl.appendChild(ruleOutBtn);
+    } else {
+      for (const sourceName of details.sources) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "inv-choice-btn";
+        btn.textContent = sourceName;
 
-      invChoicesEl.appendChild(btn);
+        if (clue && clue.sourceIdentified && sourceName === details.correctSource) {
+          btn.classList.add("correct");
+        }
+
+        btn.addEventListener("click", () => {
+          if (sourceName === details.correctSource) {
+            btn.classList.add("correct");
+            invFeedbackEl.classList.remove("error");
+            if (clue) {
+              clue.sourceIdentified = true;
+              clue.identifiedSource = sourceName;
+            }
+            const requiredClues = activeClues.filter((c) => !c.isMisleading);
+            const solvedCount = requiredClues.filter((c) => c.sourceIdentified).length;
+            if (solvedCount === requiredClues.length) {
+              invFeedbackEl.textContent = `Confirmed: ${sourceName}! All true sources identified — case solved!`;
+              scanner.bannerText = "Case Solved! True Pollution Source Identified!";
+              scanner.bannerTimer = 3.0;
+              const completedId = currentLevel;
+              setTimeout(() => {
+                if (currentScreen === "playing" && currentLevel === completedId) {
+                  showLevelCompleteScreen(completedId);
+                }
+              }, 700);
+            } else {
+              invFeedbackEl.textContent = `Confirmed: ${sourceName} logged (${solvedCount}/${requiredClues.length} sources identified).`;
+            }
+          } else {
+            btn.classList.add("wrong");
+            invFeedbackEl.classList.add("error");
+            invFeedbackEl.textContent = "Not quite — check the clue analysis and nearby pollution trail.";
+          }
+        });
+
+        invChoicesEl.appendChild(btn);
+      }
     }
 
     invModalEl.classList.remove("hidden");
@@ -713,17 +745,22 @@
     scanner.bannerTimer = 0;
 
     const map = LEVEL_MAPS[levelId] || LEVEL_MAPS[1];
-    activeClues = map.hotspots.map((spot) => ({
-      id: spot.id,
-      x: spot.x,
-      y: spot.y,
-      clueName: spot.label,
-      revealed: false,
-      investigated: false,
-      sourceIdentified: false,
-      identifiedSource: null,
-      revealFlash: 0,
-    }));
+    activeClues = map.hotspots.map((spot) => {
+      const details = CLUE_DETAILS[spot.id];
+      return {
+        id: spot.id,
+        x: spot.x,
+        y: spot.y,
+        clueName: spot.label,
+        isMisleading: Boolean(details && details.isMisleading),
+        revealed: false,
+        investigated: false,
+        cleared: false,
+        sourceIdentified: false,
+        identifiedSource: null,
+        revealFlash: 0,
+      };
+    });
 
     activeTrails = (map.trails || []).map((trail) => ({
       ...trail,
@@ -1650,13 +1687,21 @@
         ctx.stroke();
       }
 
-      // Glowing clue / solved badge above revealed hotspot
+      // Glowing clue / solved / false-lead badge above revealed hotspot
       const isSolved = clue.sourceIdentified;
-      ctx.fillStyle = isSolved ? "rgba(16, 185, 129, 0.95)" : "rgba(6, 95, 70, 0.9)";
-      ctx.strokeStyle = isSolved ? "#a7f3d0" : "#34d399";
+      const isCleared = clue.cleared;
+      const badgeText = isSolved ? "SOLVED" : isCleared ? "FALSE LEAD" : "CLUE";
+      const badgeW = isCleared ? 68 : 52;
+
+      ctx.fillStyle = isSolved
+        ? "rgba(16, 185, 129, 0.95)"
+        : isCleared
+          ? "rgba(100, 116, 139, 0.92)"
+          : "rgba(6, 95, 70, 0.9)";
+      ctx.strokeStyle = isSolved ? "#a7f3d0" : isCleared ? "#cbd5e1" : "#34d399";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(-26, -44, 52, 16, 8);
+      ctx.roundRect(-badgeW / 2, -44, badgeW, 16, 8);
       ctx.fill();
       ctx.stroke();
 
@@ -1664,7 +1709,7 @@
       ctx.font = "700 9px system-ui, -apple-system, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(isSolved ? "SOLVED" : "CLUE", 0, -36);
+      ctx.fillText(badgeText, 0, -36);
 
       ctx.restore();
     }
@@ -1769,8 +1814,9 @@
   }
 
   function drawInvestigationProgress() {
-    const total = activeClues.length;
-    const solved = activeClues.filter((c) => c.sourceIdentified).length;
+    const requiredClues = activeClues.filter((c) => !c.isMisleading);
+    const total = requiredClues.length;
+    const solved = requiredClues.filter((c) => c.sourceIdentified).length;
     const ratio = total > 0 ? solved / total : 0;
 
     const px = 16;
@@ -1808,29 +1854,36 @@
   }
 
   function drawTutorialGuide() {
-    if (currentLevel !== 1) return;
-
-    const mainClue = activeClues[0];
-    const hasMoved = Math.hypot(player.x - LOGICAL_WIDTH / 2, player.y - 410) > 35;
-    const hasScanned = mainClue && mainClue.revealed;
-    const hasInvestigated = mainClue && mainClue.investigated;
-    const hasIdentified = mainClue && mainClue.sourceIdentified;
+    if (currentLevel !== 1 && currentLevel !== 2) return;
 
     let stepNum = 1;
-    let prompt = "Tutorial 1/4: Move toward Willow Creek using WASD or Arrow Keys.";
+    let prompt = "";
 
-    if (hasIdentified) {
-      stepNum = 4;
-      prompt = "Tutorial Complete! Main pollution source identified.";
-    } else if (hasInvestigated) {
-      stepNum = 4;
-      prompt = "Tutorial 4/4: Select the true pollution source in the Clue Analysis.";
-    } else if (hasScanned) {
-      stepNum = 3;
-      prompt = "Tutorial 3/4: Walk to the Leaking Creek Pipe and press E to investigate.";
-    } else if (hasMoved) {
+    if (currentLevel === 2) {
       stepNum = 2;
-      prompt = "Tutorial 2/4: Press SPACE near the creek to scan for hidden clues.";
+      prompt = "Level 2: Scan competing signals, rule out false leads, and identify the true source.";
+    } else {
+      const mainClue = activeClues[0];
+      const hasMoved = Math.hypot(player.x - LOGICAL_WIDTH / 2, player.y - 410) > 35;
+      const hasScanned = mainClue && mainClue.revealed;
+      const hasInvestigated = mainClue && mainClue.investigated;
+      const hasIdentified = mainClue && mainClue.sourceIdentified;
+
+      prompt = "Tutorial 1/4: Move toward Willow Creek using WASD or Arrow Keys.";
+
+      if (hasIdentified) {
+        stepNum = 4;
+        prompt = "Tutorial Complete! Main pollution source identified.";
+      } else if (hasInvestigated) {
+        stepNum = 4;
+        prompt = "Tutorial 4/4: Select the true pollution source in the Clue Analysis.";
+      } else if (hasScanned) {
+        stepNum = 3;
+        prompt = "Tutorial 3/4: Walk to the Leaking Creek Pipe and press E to investigate.";
+      } else if (hasMoved) {
+        stepNum = 2;
+        prompt = "Tutorial 2/4: Press SPACE near the creek to scan for hidden clues.";
+      }
     }
 
     ctx.save();
