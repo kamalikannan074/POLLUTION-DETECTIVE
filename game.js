@@ -63,6 +63,179 @@
     },
   ];
 
+  const LEVEL_MAPS = {
+    1: {
+      skyTop: "#0ea5e9",
+      skyBottom: "#e0f2fe",
+      hillColor: "#0f766e",
+      groundTop: "#10b981",
+      groundBottom: "#065f46",
+      rivers: [
+        { points: [[460, 250], [410, 340], [520, 430], [450, 540]], width: 64, color: "#0284c7", shimmer: "#bae6fd" },
+      ],
+      roads: [
+        { points: [[0, 360], [260, 355], [390, 395], [960, 385]], width: 42, color: "#92400e", stripeColor: "#d97706" },
+      ],
+      factories: [
+        { x: 110, y: 195, w: 120, h: 68, color: "#64748b", roofColor: "#334155", stacks: 1, label: "Old Mill" },
+      ],
+      trees: [
+        { x: 70, y: 310, scale: 0.9, color: "#047857" },
+        { x: 255, y: 295, scale: 1.0, color: "#059669" },
+        { x: 640, y: 300, scale: 1.05, color: "#047857" },
+        { x: 790, y: 320, scale: 0.95, color: "#065f46" },
+        { x: 885, y: 465, scale: 1.1, color: "#047857" },
+        { x: 110, y: 475, scale: 1.0, color: "#065f46" },
+      ],
+      hotspots: [
+        { id: "l1-pipe", x: 395, y: 325, label: "Leaking Creek Pipe", kind: "pipe", radius: 26 },
+        { id: "l1-barrels", x: 175, y: 440, label: "Dumped Solvent Drums", kind: "barrel", radius: 26 },
+        { id: "l1-vent", x: 745, y: 430, label: "Hidden Runoff Ditch", kind: "dump", radius: 26 },
+      ],
+    },
+    2: {
+      skyTop: "#0284c7",
+      skyBottom: "#bae6fd",
+      hillColor: "#334155",
+      groundTop: "#64748b",
+      groundBottom: "#334155",
+      rivers: [
+        { points: [[640, 240], [720, 340], [690, 440], [760, 540]], width: 140, color: "#0369a1", shimmer: "#7dd3fc" },
+      ],
+      roads: [
+        { points: [[0, 330], [580, 330], [580, 540]], width: 54, color: "#475569", stripeColor: "#facc15" },
+      ],
+      factories: [
+        { x: 140, y: 185, w: 150, h: 78, color: "#475569", roofColor: "#1e293b", stacks: 2, label: "Pier Warehouse" },
+        { x: 420, y: 195, w: 115, h: 68, color: "#64748b", roofColor: "#334155", stacks: 1, label: "Dock Depot" },
+      ],
+      trees: [
+        { x: 65, y: 465, scale: 0.9, color: "#059669" },
+        { x: 320, y: 290, scale: 0.85, color: "#047857" },
+        { x: 870, y: 315, scale: 0.95, color: "#0f766e" },
+      ],
+      hotspots: [
+        { id: "l2-slick", x: 660, y: 390, label: "Coastal Oil Slick", kind: "slick", radius: 28 },
+        { id: "l2-barrels", x: 240, y: 425, label: "Rusted Cargo Barrels", kind: "barrel", radius: 26 },
+        { id: "l2-pipe", x: 510, y: 300, label: "Harbor Drain Outfall", kind: "pipe", radius: 26 },
+      ],
+    },
+    3: {
+      skyTop: "#475569",
+      skyBottom: "#cbd5e1",
+      hillColor: "#334155",
+      groundTop: "#52525b",
+      groundBottom: "#27272a",
+      rivers: [
+        { points: [[150, 250], [180, 390], [140, 540]], width: 52, color: "#0e7490", shimmer: "#a5f3fc" },
+      ],
+      roads: [
+        { points: [[0, 415], [960, 415]], width: 62, color: "#3f3f46", stripeColor: "#fde047" },
+        { points: [[480, 265], [480, 540]], width: 46, color: "#3f3f46", stripeColor: "#fde047" },
+      ],
+      factories: [
+        { x: 265, y: 170, w: 165, h: 88, color: "#52525b", roofColor: "#18181b", stacks: 3, label: "Skyline Foundry" },
+        { x: 655, y: 182, w: 145, h: 78, color: "#64748b", roofColor: "#1e293b", stacks: 2, label: "Smelting Works" },
+      ],
+      trees: [
+        { x: 75, y: 315, scale: 0.85, color: "#047857" },
+        { x: 890, y: 310, scale: 0.9, color: "#065f46" },
+        { x: 865, y: 485, scale: 0.95, color: "#047857" },
+      ],
+      hotspots: [
+        { id: "l3-vent", x: 345, y: 315, label: "Unfiltered Exhaust Vent", kind: "vent", radius: 26 },
+        { id: "l3-dump", x: 725, y: 340, label: "Slag Ash Pile", kind: "dump", radius: 26 },
+        { id: "l3-pipe", x: 185, y: 455, label: "Cooling Water Discharge", kind: "pipe", radius: 26 },
+      ],
+    },
+    4: {
+      skyTop: "#0f766e",
+      skyBottom: "#ccfbf1",
+      hillColor: "#115e59",
+      groundTop: "#059669",
+      groundBottom: "#064e3b",
+      rivers: [
+        { points: [[220, 245], [340, 355], [270, 455], [330, 540]], width: 70, color: "#0d9488", shimmer: "#99f6e4" },
+        { points: [[720, 250], [640, 365], [700, 540]], width: 54, color: "#0d9488", shimmer: "#99f6e4" },
+      ],
+      roads: [
+        { points: [[0, 355], [960, 355]], width: 34, color: "#78350f", stripeColor: "#b45309" },
+      ],
+      factories: [
+        { x: 465, y: 188, w: 130, h: 72, color: "#4d7c0f", roofColor: "#365314", stacks: 1, label: "Agri-Chem Shed" },
+      ],
+      trees: [
+        { x: 90, y: 300, scale: 1.1, color: "#047857" },
+        { x: 120, y: 470, scale: 1.15, color: "#065f46" },
+        { x: 525, y: 300, scale: 0.95, color: "#059669" },
+        { x: 845, y: 305, scale: 1.05, color: "#047857" },
+        { x: 865, y: 475, scale: 1.1, color: "#065f46" },
+      ],
+      hotspots: [
+        { id: "l4-barrels", x: 515, y: 445, label: "Pesticide Drums", kind: "barrel", radius: 26 },
+        { id: "l4-slick", x: 305, y: 410, label: "Algae & Chemical Bloom", kind: "slick", radius: 26 },
+        { id: "l4-pipe", x: 675, y: 325, label: "Marsh Seepage Pipe", kind: "pipe", radius: 26 },
+      ],
+    },
+    5: {
+      skyTop: "#7c2d12",
+      skyBottom: "#fed7aa",
+      hillColor: "#78350f",
+      groundTop: "#b45309",
+      groundBottom: "#78350f",
+      rivers: [
+        { points: [[800, 245], [770, 390], [835, 540]], width: 58, color: "#0369a1", shimmer: "#bae6fd" },
+      ],
+      roads: [
+        { points: [[0, 395], [420, 370], [650, 440], [960, 420]], width: 52, color: "#57534e", stripeColor: "#a8a29e" },
+      ],
+      factories: [
+        { x: 150, y: 175, w: 155, h: 82, color: "#78716c", roofColor: "#44403c", stacks: 2, label: "Crusher Plant" },
+        { x: 540, y: 185, w: 140, h: 74, color: "#57534e", roofColor: "#292524", stacks: 2, label: "Tailings Silo" },
+      ],
+      trees: [
+        { x: 70, y: 475, scale: 0.9, color: "#15803d" },
+        { x: 430, y: 300, scale: 0.85, color: "#166534" },
+        { x: 905, y: 315, scale: 0.95, color: "#15803d" },
+      ],
+      hotspots: [
+        { id: "l5-dump", x: 295, y: 450, label: "Heavy Metal Tailings", kind: "dump", radius: 26 },
+        { id: "l5-vent", x: 585, y: 320, label: "Silica Dust Vent", kind: "vent", radius: 26 },
+        { id: "l5-slick", x: 775, y: 425, label: "Acidic Quarry Runoff", kind: "slick", radius: 26 },
+      ],
+    },
+    6: {
+      skyTop: "#312e81",
+      skyBottom: "#fda4af",
+      hillColor: "#1e1b4b",
+      groundTop: "#334155",
+      groundBottom: "#0f172a",
+      rivers: [
+        { points: [[470, 245], [495, 390], [455, 540]], width: 72, color: "#0f766e", shimmer: "#5eead4" },
+      ],
+      roads: [
+        { points: [[0, 350], [960, 350]], width: 56, color: "#1e293b", stripeColor: "#f59e0b" },
+        { points: [[220, 270], [220, 540]], width: 42, color: "#1e293b", stripeColor: "#f59e0b" },
+        { points: [[740, 270], [740, 540]], width: 42, color: "#1e293b", stripeColor: "#f59e0b" },
+      ],
+      factories: [
+        { x: 105, y: 165, w: 165, h: 88, color: "#475569", roofColor: "#0f172a", stacks: 3, label: "Apex Sector A" },
+        { x: 390, y: 170, w: 180, h: 86, color: "#334155", roofColor: "#020617", stacks: 3, label: "Apex Core" },
+        { x: 690, y: 168, w: 165, h: 86, color: "#475569", roofColor: "#0f172a", stacks: 2, label: "Apex Sector B" },
+      ],
+      trees: [
+        { x: 65, y: 475, scale: 0.9, color: "#047857" },
+        { x: 895, y: 475, scale: 0.9, color: "#047857" },
+      ],
+      hotspots: [
+        { id: "l6-pipe", x: 465, y: 320, label: "Master Chemical Outfall", kind: "pipe", radius: 26 },
+        { id: "l6-barrels", x: 175, y: 445, label: "Pressurized Waste Vats", kind: "barrel", radius: 26 },
+        { id: "l6-vent", x: 775, y: 425, label: "Toxic Scrubber Bypass", kind: "vent", radius: 26 },
+        { id: "l6-slick", x: 615, y: 465, label: "Containment Breach", kind: "slick", radius: 26 },
+      ],
+    },
+  };
+
   function loadProgress() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -518,6 +691,240 @@
     }
   }
 
+  function drawPathStroke(points, width, color) {
+    if (!points || points.length < 2) return;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length; i++) {
+      ctx.lineTo(points[i][0], points[i][1]);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawRoad(road) {
+    drawPathStroke(road.points, road.width + 6, "rgba(15, 23, 42, 0.35)");
+    drawPathStroke(road.points, road.width, road.color);
+
+    ctx.save();
+    ctx.strokeStyle = road.stripeColor;
+    ctx.lineWidth = 3;
+    ctx.setLineDash([14, 14]);
+    ctx.beginPath();
+    ctx.moveTo(road.points[0][0], road.points[0][1]);
+    for (let i = 1; i < road.points.length; i++) {
+      ctx.lineTo(road.points[i][0], road.points[i][1]);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawRiver(river) {
+    drawPathStroke(river.points, river.width + 8, "rgba(6, 78, 59, 0.35)");
+    drawPathStroke(river.points, river.width, river.color);
+
+    ctx.save();
+    ctx.strokeStyle = river.shimmer;
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = 3;
+    ctx.setLineDash([16, 22]);
+    ctx.lineDashOffset = -elapsed * 28;
+    ctx.beginPath();
+    ctx.moveTo(river.points[0][0], river.points[0][1]);
+    for (let i = 1; i < river.points.length; i++) {
+      ctx.lineTo(river.points[i][0], river.points[i][1]);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFactory(factory) {
+    const { x, y, w, h, color, roofColor, stacks, label } = factory;
+    ctx.save();
+
+    // Smokestacks + animated smoke plumes
+    for (let i = 0; i < stacks; i++) {
+      const sx = x + 18 + i * 26;
+      const sy = y - 28;
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(sx, sy, 12, 30);
+
+      for (let p = 0; p < 3; p++) {
+        const drift = ((elapsed * 18 + p * 16 + i * 9) % 42);
+        const puffX = sx + 6 + drift * 0.45;
+        const puffY = sy - 6 - drift;
+        const alpha = Math.max(0, 0.45 - drift / 90);
+        ctx.fillStyle = `rgba(148, 163, 184, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(puffX, puffY, 6 + drift * 0.18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Main building body
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+
+    // Sawtooth / industrial roof
+    ctx.fillStyle = roofColor;
+    ctx.fillRect(x - 4, y - 8, w + 8, 10);
+
+    // Glowing factory windows
+    ctx.fillStyle = "#fde047";
+    const cols = Math.max(2, Math.floor((w - 20) / 26));
+    for (let c = 0; c < cols; c++) {
+      ctx.fillRect(x + 12 + c * 26, y + 16, 14, 14);
+    }
+
+    // Factory sign
+    if (label) {
+      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+      ctx.fillRect(x + 6, y + h - 22, w - 12, 16);
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "600 10px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, x + w / 2, y + h - 14);
+    }
+
+    ctx.restore();
+  }
+
+  function drawHotspot(spot) {
+    const dist = Math.hypot(player.x - spot.x, player.y - spot.y);
+    const isNear = dist <= spot.radius + 28;
+    const pulse = 0.55 + 0.45 * Math.sin(elapsed * 4);
+
+    ctx.save();
+    ctx.translate(spot.x, spot.y);
+
+    // Investigation ring
+    ctx.strokeStyle = isNear
+      ? "rgba(52, 211, 153, 0.95)"
+      : `rgba(251, 191, 36, ${(0.45 + pulse * 0.4).toFixed(3)})`;
+    ctx.lineWidth = isNear ? 3 : 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, spot.radius + (isNear ? 3 : 0), 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Distinct prop graphic by kind
+    if (spot.kind === "barrel") {
+      ctx.fillStyle = "#eab308";
+      ctx.fillRect(-10, -10, 11, 16);
+      ctx.fillRect(2, -7, 11, 16);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(-10, -4, 11, 3);
+      ctx.fillRect(2, -1, 11, 3);
+    } else if (spot.kind === "pipe") {
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(-14, -6, 22, 12);
+      ctx.fillStyle = "#84cc16";
+      ctx.beginPath();
+      ctx.arc(10, 4, 6, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (spot.kind === "vent") {
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(-11, -11, 22, 22);
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(-7, -6, 14, 3);
+      ctx.fillRect(-7, 0, 14, 3);
+      ctx.fillRect(-7, 6, 14, 3);
+    } else if (spot.kind === "slick") {
+      ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 16, 9, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#a855f7";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "#65a30d";
+      ctx.beginPath();
+      ctx.arc(-4, 2, 8, 0, Math.PI * 2);
+      ctx.arc(5, 3, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Proximity label
+    if (isNear) {
+      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+      const labelWidth = Math.max(130, spot.label.length * 6.8 + 20);
+      ctx.fillRect(-labelWidth / 2, -spot.radius - 28, labelWidth, 22);
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(-labelWidth / 2, -spot.radius - 28, labelWidth, 22);
+
+      ctx.fillStyle = "#ecfdf5";
+      ctx.font = "600 11px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(spot.label, 0, -spot.radius - 17);
+    }
+
+    ctx.restore();
+  }
+
+  function drawLevelMap(levelId) {
+    const map = LEVEL_MAPS[levelId] || LEVEL_MAPS[1];
+
+    // Sky
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, 265);
+    skyGrad.addColorStop(0, map.skyTop);
+    skyGrad.addColorStop(1, map.skyBottom);
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, LOGICAL_WIDTH, 265);
+
+    // Clouds
+    for (const cloud of clouds) {
+      drawCloud(cloud.x, cloud.y, cloud.scale);
+    }
+
+    // Distant horizon hills
+    ctx.fillStyle = map.hillColor;
+    ctx.beginPath();
+    ctx.moveTo(0, 255);
+    ctx.quadraticCurveTo(180, 210, 380, 248);
+    ctx.quadraticCurveTo(640, 212, 960, 252);
+    ctx.lineTo(960, 275);
+    ctx.lineTo(0, 275);
+    ctx.closePath();
+    ctx.fill();
+
+    // Playable terrain ground
+    const groundGrad = ctx.createLinearGradient(0, 255, 0, LOGICAL_HEIGHT);
+    groundGrad.addColorStop(0, map.groundTop);
+    groundGrad.addColorStop(1, map.groundBottom);
+    ctx.fillStyle = groundGrad;
+    ctx.fillRect(0, 255, LOGICAL_WIDTH, LOGICAL_HEIGHT - 255);
+
+    // Rivers & Roads
+    for (const river of map.rivers) {
+      drawRiver(river);
+    }
+    for (const road of map.roads) {
+      drawRoad(road);
+    }
+
+    // Factories
+    for (const factory of map.factories) {
+      drawFactory(factory);
+    }
+
+    // Trees
+    for (const tree of map.trees) {
+      drawTree(tree.x, tree.y, tree.scale, tree.color);
+    }
+
+    // Suspicious investigation locations
+    for (const spot of map.hotspots) {
+      drawHotspot(spot);
+    }
+  }
   function drawArenaBounds() {
     const x = ARENA_BOUNDS.left - 18;
     const y = ARENA_BOUNDS.top - 24;
@@ -639,9 +1046,8 @@
     ctx.setTransform(canvasScaleX, 0, 0, canvasScaleY, 0, 0);
     ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
-    drawEnvironmentalBackground();
-
     if (currentScreen === "playing") {
+      drawLevelMap(currentLevel);
       drawArenaBounds();
       drawPlayer();
 
@@ -658,6 +1064,8 @@
       ctx.fillStyle = "rgba(226, 232, 240, 0.78)";
       ctx.font = "600 12px system-ui, -apple-system, sans-serif";
       ctx.fillText(`${Math.round(gameEngine.fps)} FPS`, LOGICAL_WIDTH - 16, LOGICAL_HEIGHT - 12);
+    } else {
+      drawEnvironmentalBackground();
     }
   }
 
