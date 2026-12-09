@@ -30,7 +30,9 @@
   const btnInvClose = document.getElementById("btn-inv-close");
   const completeScreenEl = document.getElementById("level-complete-screen");
   const completeTitleEl = document.getElementById("complete-title");
+  const completeStarsEl = document.getElementById("complete-stars");
   const completeSummaryEl = document.getElementById("complete-summary");
+  const completeScoreBoxEl = document.getElementById("complete-score-box");
   const completeUnlockBadgeEl = document.getElementById("complete-unlock-badge");
   const btnCompleteNext = document.getElementById("btn-complete-next");
   const gameOverScreenEl = document.getElementById("game-over-screen");
@@ -352,14 +354,16 @@
   function loadProgress() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { unlockedLevel: 1, completedLevels: [] };
+      if (!raw) return { unlockedLevel: 1, completedLevels: [], bestStars: {}, bestScores: {} };
       const parsed = JSON.parse(raw);
       return {
         unlockedLevel: Math.min(Math.max(Number(parsed.unlockedLevel) || 1, 1), LEVELS.length),
         completedLevels: Array.isArray(parsed.completedLevels) ? parsed.completedLevels : [],
+        bestStars: parsed.bestStars && typeof parsed.bestStars === "object" ? parsed.bestStars : {},
+        bestScores: parsed.bestScores && typeof parsed.bestScores === "object" ? parsed.bestScores : {},
       };
     } catch {
-      return { unlockedLevel: 1, completedLevels: [] };
+      return { unlockedLevel: 1, completedLevels: [], bestStars: {}, bestScores: {} };
     }
   }
 
@@ -367,7 +371,7 @@
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ unlockedLevel, completedLevels })
+        JSON.stringify({ unlockedLevel, completedLevels, bestStars, bestScores })
       );
     } catch {
       // Ignore storage errors in restricted environments
@@ -377,6 +381,8 @@
   const progress = loadProgress();
   let unlockedLevel = progress.unlockedLevel;
   let completedLevels = progress.completedLevels;
+  let bestStars = progress.bestStars;
+  let bestScores = progress.bestScores;
 
   let currentScreen = "menu";
   let currentLevel = 1;
@@ -421,6 +427,10 @@
       const padded = String(level.id).padStart(2, "0");
       const diffClass = `difficulty-${level.difficulty.toLowerCase()}`;
       const statusText = isLocked ? "Locked" : isCompleted ? "Completed" : "Available";
+      const earnedStars = bestStars[level.id] || 0;
+      const starString = earnedStars > 0
+        ? "★".repeat(earnedStars) + "☆".repeat(3 - earnedStars)
+        : "";
 
       card.innerHTML = `
         <div class="level-card-header">
@@ -429,7 +439,10 @@
         </div>
         <strong>${level.name}</strong>
         <span class="level-desc">${level.description}</span>
-        <span class="level-status">${statusText}</span>
+        <div class="level-card-footer">
+          <span class="level-status">${statusText}</span>
+          ${starString ? `<span class="level-stars" aria-label="${earnedStars} out of 3 stars">${starString}</span>` : ""}
+        </div>
       `;
 
       if (!isLocked) {
@@ -511,6 +524,21 @@
     if (newlyUnlocked) {
       unlockedLevel = levelId + 1;
     }
+
+    const baseScore = score;
+    const safetyBonus = Math.round(player.health * 2);
+    const timeBonus = Math.round(levelTimer * 2);
+    const finalScore = baseScore + safetyBonus + timeBonus;
+
+    let stars = 1;
+    if (player.health >= 80 && wrongGuesses === 0) {
+      stars = 3;
+    } else if (player.health >= 45 && wrongGuesses <= 1) {
+      stars = 2;
+    }
+
+    bestStars[levelId] = Math.max(bestStars[levelId] || 0, stars);
+    bestScores[levelId] = Math.max(bestScores[levelId] || 0, finalScore);
     saveProgress();
 
     const levelObj = LEVELS.find((l) => l.id === levelId);
@@ -519,6 +547,21 @@
 
     const requiredTotal = activeClues.filter((c) => !c.isMisleading).length;
     completeTitleEl.textContent = `Level ${padded} Complete!`;
+
+    completeStarsEl.innerHTML = "";
+    for (let s = 1; s <= 3; s++) {
+      const span = document.createElement("span");
+      span.className = s <= stars ? "star-earned" : "star-empty";
+      span.textContent = "★";
+      completeStarsEl.appendChild(span);
+    }
+
+    completeScoreBoxEl.innerHTML = `
+      <div class="score-row"><span>Investigation Score</span><span>${baseScore} pts</span></div>
+      <div class="score-row"><span>Safe Investigation Bonus (${Math.round(player.health)}% Safety)</span><span>+${safetyBonus} pts</span></div>
+      <div class="score-row"><span>Time Bonus</span><span>+${timeBonus} pts</span></div>
+      <div class="score-row score-row-total"><span>Final Score</span><span>${finalScore} pts</span></div>
+    `;
     if (levelId === 1) {
       completeSummaryEl.textContent = "You traced the Willow Creek runoff and identified the main pollution source: Old Mill Drain.";
     } else if (levelId === 2) {
@@ -771,6 +814,12 @@
   let isInvestigating = false;
   let isPaused = false;
   let levelTimer = 90;
+  let score = 0;
+  let wrongGuesses = 0;
+
+  function addScore(delta) {
+    score = Math.max(0, score + delta);
+  }
 
   const wind = {
     angle: 0,
@@ -844,6 +893,10 @@
     if (clue) {
       clue.revealed = true;
       clue.investigated = true;
+      if (!clue.discoveryScored) {
+        clue.discoveryScored = true;
+        addScore(50);
+      }
     }
 
     isInvestigating = true;
@@ -872,11 +925,15 @@
       ruleOutBtn.addEventListener("click", () => {
         if (clue) {
           clue.cleared = true;
+          if (!clue.clearedScored) {
+            clue.clearedScored = true;
+            addScore(75);
+          }
         }
         ruleOutBtn.classList.add("correct");
         ruleOutBtn.textContent = "False Lead Ruled Out";
         invFeedbackEl.classList.remove("error");
-        invFeedbackEl.textContent = "False Lead ruled out — keep investigating the remaining signals!";
+        invFeedbackEl.textContent = "False Lead ruled out (+75 pts) — keep investigating!";
       });
       invChoicesEl.appendChild(ruleOutBtn);
     } else {
@@ -895,13 +952,16 @@
             btn.classList.add("correct");
             invFeedbackEl.classList.remove("error");
             if (clue) {
+              if (!clue.sourceIdentified) {
+                addScore(250);
+              }
               clue.sourceIdentified = true;
               clue.identifiedSource = sourceName;
             }
             const requiredClues = activeClues.filter((c) => !c.isMisleading);
             const solvedCount = requiredClues.filter((c) => c.sourceIdentified).length;
             if (solvedCount === requiredClues.length) {
-              invFeedbackEl.textContent = `Confirmed: ${sourceName}! All true sources identified — case solved!`;
+              invFeedbackEl.textContent = `Confirmed: ${sourceName} (+250 pts)! All true sources identified!`;
               scanner.bannerText = "Case Solved! True Pollution Source Identified!";
               scanner.bannerTimer = 3.0;
               const completedId = currentLevel;
@@ -911,12 +971,16 @@
                 }
               }, 700);
             } else {
-              invFeedbackEl.textContent = `Confirmed: ${sourceName} logged (${solvedCount}/${requiredClues.length} sources identified).`;
+              invFeedbackEl.textContent = `Confirmed: ${sourceName} (+250 pts) — ${solvedCount}/${requiredClues.length} sources identified.`;
             }
           } else {
+            if (!btn.classList.contains("wrong")) {
+              wrongGuesses += 1;
+              addScore(-50);
+            }
             btn.classList.add("wrong");
             invFeedbackEl.classList.add("error");
-            invFeedbackEl.textContent = "Not quite — check the clue analysis and nearby pollution trail.";
+            invFeedbackEl.textContent = "Incorrect source (-50 pts) — re-read the clue analysis and nearby trail.";
           }
         });
 
@@ -964,6 +1028,8 @@
     activeHazards = (map.hazards || []).map((h) => ({ ...h }));
     const levelMeta = LEVELS.find((l) => l.id === levelId);
     levelTimer = levelMeta ? levelMeta.timeLimit : 120;
+    score = 0;
+    wrongGuesses = 0;
     isPaused = false;
     pauseScreenEl.classList.add("hidden");
     btnHudPause.textContent = "Pause (P)";
@@ -1171,7 +1237,11 @@
           if (dist <= scanner.currentRadius) {
             clue.revealed = true;
             clue.revealFlash = 1;
-            scanner.bannerText = `Clue Revealed: ${clue.clueName}`;
+            if (!clue.discoveryScored) {
+              clue.discoveryScored = true;
+              addScore(100);
+            }
+            scanner.bannerText = `Clue Revealed: ${clue.clueName} (+100 pts)`;
             scanner.bannerTimer = 2.2;
           }
         }
@@ -2321,6 +2391,29 @@
     ctx.restore();
   }
 
+  function drawScoreHUD() {
+    const px = 16;
+    const py = 144;
+    const pw = 210;
+    const ph = 30;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(px, py, pw, ph, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#fde68a";
+    ctx.font = "700 12px system-ui, -apple-system, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`Score: ${score} pts`, px + 12, py + ph / 2);
+    ctx.restore();
+  }
+
   function drawWindCompass() {
     if (currentLevel !== 4 && currentLevel !== 6) return;
 
@@ -2533,6 +2626,7 @@
       drawScannerHUD();
       drawInvestigationProgress();
       drawSafetyHUD();
+      drawScoreHUD();
       drawTimerHUD();
       drawWindCompass();
       drawTutorialGuide();
