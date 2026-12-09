@@ -69,9 +69,9 @@
     },
     {
       id: 6,
-      name: "Apex Chemical Plant",
+      name: "The Ultimate Pollution Mystery",
       difficulty: "Expert",
-      description: "Shut down the master polluter behind Greenhaven's crisis.",
+      description: "Combine every detective skill across forest, river, and industrial zones to solve Greenhaven's crisis.",
     },
   ];
 
@@ -261,35 +261,46 @@
       skyTop: "#312e81",
       skyBottom: "#fda4af",
       hillColor: "#1e1b4b",
-      groundTop: "#334155",
+      groundTop: "#14532d",
       groundBottom: "#0f172a",
       rivers: [
-        { points: [[470, 245], [495, 390], [455, 540]], width: 72, color: "#0f766e", shimmer: "#5eead4" },
+        { points: [[470, 245], [495, 390], [455, 540]], width: 74, color: "#0f766e", shimmer: "#5eead4", flowSpeed: 38 },
+      ],
+      contaminatedRegions: [
+        { x: 485, y: 405, rx: 52, ry: 26, color: "rgba(168, 85, 247, 0.4)", label: "Apex Chemical Plume" },
       ],
       roads: [
-        { points: [[0, 350], [960, 350]], width: 56, color: "#1e293b", stripeColor: "#f59e0b" },
-        { points: [[220, 270], [220, 540]], width: 42, color: "#1e293b", stripeColor: "#f59e0b" },
+        { points: [[0, 355], [960, 355]], width: 52, color: "#1e293b", stripeColor: "#f59e0b" },
         { points: [[740, 270], [740, 540]], width: 42, color: "#1e293b", stripeColor: "#f59e0b" },
       ],
       factories: [
-        { x: 105, y: 165, w: 165, h: 88, color: "#475569", roofColor: "#0f172a", stacks: 3, label: "Apex Sector A" },
-        { x: 390, y: 170, w: 180, h: 86, color: "#334155", roofColor: "#020617", stacks: 3, label: "Apex Core" },
+        { x: 105, y: 170, w: 155, h: 84, color: "#475569", roofColor: "#0f172a", stacks: 2, label: "Apex Sector A" },
+        { x: 390, y: 168, w: 180, h: 86, color: "#334155", roofColor: "#020617", stacks: 3, label: "Apex Core" },
         { x: 690, y: 168, w: 165, h: 86, color: "#475569", roofColor: "#0f172a", stacks: 2, label: "Apex Sector B" },
       ],
+      vehicles: [
+        { x: 160, y: 344, vx: 80, vy: 0, color: "#f59e0b", label: "Hazmat" },
+        { x: 740, y: 480, vx: 0, vy: -55, color: "#ef4444", label: "Tanker" },
+      ],
       trees: [
-        { x: 65, y: 475, scale: 0.9, color: "#047857" },
+        { x: 65, y: 310, scale: 1.0, color: "#047857" },
+        { x: 115, y: 485, scale: 1.1, color: "#065f46" },
+        { x: 265, y: 470, scale: 0.95, color: "#059669" },
+        { x: 325, y: 300, scale: 0.9, color: "#047857" },
         { x: 895, y: 475, scale: 0.9, color: "#047857" },
       ],
       hotspots: [
         { id: "l6-pipe", x: 465, y: 320, label: "Master Chemical Outfall", kind: "pipe", radius: 26 },
-        { id: "l6-barrels", x: 175, y: 445, label: "Pressurized Waste Vats", kind: "barrel", radius: 26 },
-        { id: "l6-vent", x: 775, y: 425, label: "Toxic Scrubber Bypass", kind: "vent", radius: 26 },
-        { id: "l6-slick", x: 615, y: 465, label: "Containment Breach", kind: "slick", radius: 26 },
+        { id: "l6-barrels", x: 185, y: 445, label: "Concealed Forest Waste", kind: "barrel", radius: 26, hiddenUntilScanned: true },
+        { id: "l6-vent", x: 775, y: 415, label: "Toxic Scrubber Bypass", kind: "vent", radius: 26 },
+        { id: "l6-slick", x: 585, y: 470, label: "Harmless Foam Eddy", kind: "slick", radius: 26 },
+        { id: "l6-decoy-air", x: 330, y: 325, label: "Cooling Steam Stack", kind: "vent", radius: 26 },
       ],
       trails: [
-        { id: "l6-water", type: "water", label: "Canal Chemical Discharge", points: [[465, 320], [490, 395], [465, 500]] },
-        { id: "l6-land", type: "land", label: "Vat Leakage Tracks", points: [[180, 265], [180, 355], [175, 445]] },
-        { id: "l6-air", type: "air", label: "Toxic Vapor Cloud", points: [[775, 265], [775, 345], [775, 425], [615, 465]] },
+        { id: "l6-water", type: "water", label: "Canal Chemical Discharge", points: [[465, 255], [465, 320], [490, 395], [465, 500]] },
+        { id: "l6-land", type: "land", label: "Forest Buried Drum Trail", points: [[180, 260], [180, 355], [185, 445]] },
+        { id: "l6-air", type: "air", label: "Toxic Vapor Cloud", points: [[775, 255], [775, 345], [775, 415]] },
+        { id: "l6-mislead", type: "water", label: "Surface Foam Drift", points: [[490, 395], [540, 435], [585, 470]] },
       ],
     },
   };
@@ -443,6 +454,8 @@
       completeSummaryEl.textContent = "You tracked shifting wind plumes across The Toxic City and pinpointed the factory and vehicle emitters.";
     } else if (levelId === 5) {
       completeSummaryEl.textContent = "You traced every contaminated river current upstream and shut down all 3 riverside discharge points.";
+    } else if (levelId === 6) {
+      completeSummaryEl.textContent = "Case Closed! You solved The Ultimate Pollution Mystery across Greenhaven's forest, river, and Apex Chemical Plant.";
     } else {
       completeSummaryEl.textContent = `All ${requiredTotal} true pollution sources in ${levelObj ? levelObj.name : "this zone"} have been identified.`;
     }
@@ -630,28 +643,32 @@
       correctSource: "Refinery Annex",
     },
     "l6-pipe": {
-      pollutionType: "Water Pollution",
-      clueText: "High-pressure chemical effluent is surging into the central containment canal.",
+      pollutionType: "Water Pollution (Main Source)",
+      clueText: "High-pressure chemical effluent is surging into the central containment river.",
       sources: ["Apex Core Reactor", "City Water Main", "Canal Sluice"],
       correctSource: "Apex Core Reactor",
     },
     "l6-barrels": {
-      pollutionType: "Land Pollution",
-      clueText: "Pressurized hazardous waste vats are venting corrosive residue onto the loading pad.",
-      sources: ["Apex Sector A", "Solar Array", "Security Gatehouse"],
+      pollutionType: "Land Pollution (Main Source)",
+      clueText: "Concealed hazardous waste drums buried along the forest edge are leaking corrosive residue.",
+      sources: ["Apex Sector A", "Ranger Outpost", "Solar Array"],
       correctSource: "Apex Sector A",
     },
     "l6-vent": {
-      pollutionType: "Air Pollution",
-      clueText: "An illegal scrubber bypass valve is releasing toxic chlorine vapor into the night sky.",
+      pollutionType: "Air Pollution (Main Source)",
+      clueText: "An illegal scrubber bypass valve is releasing toxic chlorine vapor into the shifting wind.",
       sources: ["Apex Sector B", "Weather Balloon", "Radio Tower"],
       correctSource: "Apex Sector B",
     },
     "l6-slick": {
-      pollutionType: "Water Pollution",
-      clueText: "A fractured containment wall is allowing mixed chemical sludge to pool near the canal.",
-      sources: ["Apex Core Spillway", "Rainwater Puddle", "Parking Lot"],
-      correctSource: "Apex Core Spillway",
+      pollutionType: "Misleading Signal (Water)",
+      clueText: "Frothy surface foam pooled along the riverbank — tests show natural aeration, not chemical effluent.",
+      isMisleading: true,
+    },
+    "l6-decoy-air": {
+      pollutionType: "Misleading Signal (Air)",
+      clueText: "Visible white vapor near the road — sensor readings confirm clean cooling-tower steam.",
+      isMisleading: true,
     },
   };
 
@@ -678,9 +695,9 @@
   }
 
   function updateWind(dt) {
-    if (currentLevel === 4) {
+    if (currentLevel === 4 || currentLevel === 6) {
       wind.timer += dt;
-      // Smoothly shift wind direction over time across the Toxic City
+      // Smoothly shift wind direction over time
       wind.angle = Math.sin(wind.timer * 0.45) * 1.15 + Math.cos(wind.timer * 0.2) * 0.35;
     } else {
       wind.angle = -0.25;
@@ -691,7 +708,7 @@
   }
 
   function getTrailPoints(trail) {
-    if (trail.type !== "air" || currentLevel !== 4) {
+    if (trail.type !== "air" || (currentLevel !== 4 && currentLevel !== 6)) {
       return trail.points;
     }
     return trail.points.map((pt, idx) => {
@@ -2063,7 +2080,7 @@
   }
 
   function drawWindCompass() {
-    if (currentLevel !== 4) return;
+    if (currentLevel !== 4 && currentLevel !== 6) return;
 
     const cx = LOGICAL_WIDTH - 92;
     const cy = 74;
@@ -2099,7 +2116,7 @@
   }
 
   function drawTutorialGuide() {
-    if (currentLevel !== 1 && currentLevel !== 2 && currentLevel !== 3 && currentLevel !== 4 && currentLevel !== 5) return;
+    if (currentLevel < 1 || currentLevel > 6) return;
 
     let stepNum = 1;
     let prompt = "";
@@ -2119,6 +2136,9 @@
     } else if (currentLevel === 5) {
       stepNum = 2;
       prompt = "Level 5: Trace the flowing river currents upstream to identify all 3 discharge points.";
+    } else if (currentLevel === 6) {
+      stepNum = 2;
+      prompt = "Final Case: Scan hidden forest waste, rule out decoys, and identify all 3 Apex sources.";
     } else {
       const mainClue = activeClues[0];
       const hasMoved = Math.hypot(player.x - LOGICAL_WIDTH / 2, player.y - 410) > 35;
