@@ -111,6 +111,26 @@
           <button id="btn-hud-menu" class="hud-btn" type="button">Main Menu</button>
         </div>
       </div>
+
+      <!-- Investigation Clue & Source Modal -->
+      <section id="investigation-modal" class="ui-overlay hidden" aria-label="Location Investigation">
+        <div class="panel-card inv-card">
+          <div class="inv-header">
+            <span id="inv-type-badge" class="inv-type-badge">Water Pollution</span>
+            <button id="btn-inv-close" class="hud-btn" type="button">Close (Esc)</button>
+          </div>
+          <h2 id="inv-title">Leaking Creek Pipe</h2>
+          <div class="inv-clue-box">
+            <strong>Clue Analysis</strong>
+            <p id="inv-clue-text"></p>
+          </div>
+          <div class="inv-source-section">
+            <strong>Identify Suspicious Source:</strong>
+            <div id="inv-choices" class="inv-choices"></div>
+          </div>
+          <p id="inv-feedback" class="inv-feedback"></p>
+        </div>
+      </section>
     </div>
   </main>
   <script src="game.js" defer></script>

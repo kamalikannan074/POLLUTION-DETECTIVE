@@ -21,6 +21,13 @@
   const levelGridEl = document.getElementById("level-grid");
   const hudEl = document.getElementById("hud-overlay");
   const hudLevelLabel = document.getElementById("hud-level-label");
+  const invModalEl = document.getElementById("investigation-modal");
+  const invTypeBadgeEl = document.getElementById("inv-type-badge");
+  const invTitleEl = document.getElementById("inv-title");
+  const invClueTextEl = document.getElementById("inv-clue-text");
+  const invChoicesEl = document.getElementById("inv-choices");
+  const invFeedbackEl = document.getElementById("inv-feedback");
+  const btnInvClose = document.getElementById("btn-inv-close");
 
   const STORAGE_KEY = "pollution_detective_progress";
 
@@ -356,6 +363,7 @@
     currentScreen = screen;
     if (screen !== "playing") {
       keysPressed.clear();
+      closeInvestigationModal();
     }
     if (screen === "levels") {
       renderLevelCards();
@@ -460,9 +468,203 @@
     bannerTimer: 0,
   };
 
+  const CLUE_DETAILS = {
+    "l1-pipe": {
+      pollutionType: "Water Pollution",
+      clueText: "Warm, frothy discharge with high organic solvent levels is flowing directly into Willow Creek.",
+      sources: ["Old Mill Drain", "Park Fountain", "Rainwater Culvert"],
+      correctSource: "Old Mill Drain",
+    },
+    "l1-barrels": {
+      pollutionType: "Land Pollution",
+      clueText: "Unlabeled steel drums with corroded seals are leaking industrial solvent into the riverbank soil.",
+      sources: ["Old Mill Storage", "Campsite Trash", "Ranger Outpost"],
+      correctSource: "Old Mill Storage",
+    },
+    "l1-vent": {
+      pollutionType: "Land Pollution",
+      clueText: "A freshly dug runoff trench carries grey chemical sediment away from the access road.",
+      sources: ["Illegal Dump Truck", "Forest Spring", "Beaver Dam"],
+      correctSource: "Illegal Dump Truck",
+    },
+    "l2-slick": {
+      pollutionType: "Water Pollution",
+      clueText: "An iridescent crude-oil sheen is drifting out from the pier pilings toward the harbor bay.",
+      sources: ["Dock Depot Tanker", "Fishing Rowboat", "Lighthouse Beacon"],
+      correctSource: "Dock Depot Tanker",
+    },
+    "l2-barrels": {
+      pollutionType: "Land Pollution",
+      clueText: "Rusted cargo barrels stamped with 'Marine Degreaser' are leaking onto the concrete dock.",
+      sources: ["Pier Warehouse", "Seafood Market", "Harbor Ferry"],
+      correctSource: "Pier Warehouse",
+    },
+    "l2-pipe": {
+      pollutionType: "Water Pollution",
+      clueText: "Oily bilge water is bypassing the harbor filter and pouring out of the main storm pipe.",
+      sources: ["Dock Depot Bilge", "Tidal Wave", "Coast Guard Buoy"],
+      correctSource: "Dock Depot Bilge",
+    },
+    "l3-vent": {
+      pollutionType: "Air Pollution",
+      clueText: "Dense sulfur dioxide and soot are venting unfiltered at ground level from a cracked duct.",
+      sources: ["Skyline Foundry", "City Bakery", "Subway Station"],
+      correctSource: "Skyline Foundry",
+    },
+    "l3-dump": {
+      pollutionType: "Land Pollution",
+      clueText: "A mound of fine metallic slag ash is blowing across the yard without containment tarps.",
+      sources: ["Smelting Works", "Botanical Garden", "Public Library"],
+      correctSource: "Smelting Works",
+    },
+    "l3-pipe": {
+      pollutionType: "Water Pollution",
+      clueText: "Superheated cooling water mixed with metal shavings is raising the canal temperature.",
+      sources: ["Skyline Foundry Cooling", "Fire Hydrant", "Canal Lock"],
+      correctSource: "Skyline Foundry Cooling",
+    },
+    "l4-barrels": {
+      pollutionType: "Land Pollution",
+      clueText: "Concentrated organophosphate pesticide drums were abandoned along the marsh boardwalk.",
+      sources: ["Agri-Chem Shed", "Bird Sanctuary", "Canoe Rental"],
+      correctSource: "Agri-Chem Shed",
+    },
+    "l4-slick": {
+      pollutionType: "Water Pollution",
+      clueText: "Excess nitrogen and pesticide runoff triggered a toxic algae bloom choking the wetland.",
+      sources: ["Agri-Chem Runoff", "Natural Peat Moss", "Migratory Geese"],
+      correctSource: "Agri-Chem Runoff",
+    },
+    "l4-pipe": {
+      pollutionType: "Water Pollution",
+      clueText: "A hidden PVC seepage line is draining chemical wash-water into the eastern marsh channel.",
+      sources: ["Agri-Chem Washbay", "Rain Barrel", "Marsh Reed Bed"],
+      correctSource: "Agri-Chem Washbay",
+    },
+    "l5-dump": {
+      pollutionType: "Land Pollution",
+      clueText: "Crushed rock tailings laced with lead and zinc are piled beside the haul road.",
+      sources: ["Crusher Plant", "Hiking Trailhead", "Picnic Shelter"],
+      correctSource: "Crusher Plant",
+    },
+    "l5-vent": {
+      pollutionType: "Air Pollution",
+      clueText: "Fine silica dust clouds are escaping from an unsealed silo exhaust chute.",
+      sources: ["Tailings Silo", "Mountain Breeze", "Campfire Pit"],
+      correctSource: "Tailings Silo",
+    },
+    "l5-slick": {
+      pollutionType: "Water Pollution",
+      clueText: "Acidic quarry drainage is turning the eastern stream rust-orange with dissolved iron.",
+      sources: ["Crusher Pit Drainage", "Glacier Melt", "Trout Hatchery"],
+      correctSource: "Crusher Pit Drainage",
+    },
+    "l6-pipe": {
+      pollutionType: "Water Pollution",
+      clueText: "High-pressure chemical effluent is surging into the central containment canal.",
+      sources: ["Apex Core Reactor", "City Water Main", "Canal Sluice"],
+      correctSource: "Apex Core Reactor",
+    },
+    "l6-barrels": {
+      pollutionType: "Land Pollution",
+      clueText: "Pressurized hazardous waste vats are venting corrosive residue onto the loading pad.",
+      sources: ["Apex Sector A", "Solar Array", "Security Gatehouse"],
+      correctSource: "Apex Sector A",
+    },
+    "l6-vent": {
+      pollutionType: "Air Pollution",
+      clueText: "An illegal scrubber bypass valve is releasing toxic chlorine vapor into the night sky.",
+      sources: ["Apex Sector B", "Weather Balloon", "Radio Tower"],
+      correctSource: "Apex Sector B",
+    },
+    "l6-slick": {
+      pollutionType: "Water Pollution",
+      clueText: "A fractured containment wall is allowing mixed chemical sludge to pool near the canal.",
+      sources: ["Apex Core Spillway", "Rainwater Puddle", "Parking Lot"],
+      correctSource: "Apex Core Spillway",
+    },
+  };
+
   let activeClues = [];
   let activeTrails = [];
   let followedTrail = null;
+  let nearbyHotspot = null;
+  let isInvestigating = false;
+
+  function closeInvestigationModal() {
+    isInvestigating = false;
+    invModalEl.classList.add("hidden");
+  }
+
+  function openInvestigationModal(spot) {
+    if (!spot) return;
+    const clue = activeClues.find((c) => c.id === spot.id);
+    const details = CLUE_DETAILS[spot.id] || {
+      pollutionType: "Environmental Hazard",
+      clueText: `Suspicious pollutant traces detected at ${spot.label}.`,
+      sources: ["Industrial Source", "Natural Runoff", "Storm Drain"],
+      correctSource: "Industrial Source",
+    };
+
+    if (clue) {
+      clue.revealed = true;
+      clue.investigated = true;
+    }
+
+    isInvestigating = true;
+    keysPressed.clear();
+    invTypeBadgeEl.textContent = details.pollutionType;
+    invTitleEl.textContent = spot.label;
+    invClueTextEl.textContent = details.clueText;
+    invFeedbackEl.classList.remove("error");
+
+    if (clue && clue.sourceIdentified) {
+      invFeedbackEl.textContent = `Confirmed Source: ${clue.identifiedSource}`;
+    } else {
+      invFeedbackEl.textContent = "Select the suspicious source responsible for this pollution.";
+    }
+
+    invChoicesEl.innerHTML = "";
+    for (const sourceName of details.sources) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "inv-choice-btn";
+      btn.textContent = sourceName;
+
+      if (clue && clue.sourceIdentified && sourceName === details.correctSource) {
+        btn.classList.add("correct");
+      }
+
+      btn.addEventListener("click", () => {
+        if (sourceName === details.correctSource) {
+          btn.classList.add("correct");
+          invFeedbackEl.classList.remove("error");
+          if (clue) {
+            clue.sourceIdentified = true;
+            clue.identifiedSource = sourceName;
+          }
+          const solvedCount = activeClues.filter((c) => c.sourceIdentified).length;
+          if (solvedCount === activeClues.length) {
+            invFeedbackEl.textContent = `Confirmed: ${sourceName}! All sources identified — case solved!`;
+            scanner.bannerText = "Case Solved! All Suspicious Sources Identified!";
+            scanner.bannerTimer = 3.0;
+          } else {
+            invFeedbackEl.textContent = `Confirmed: ${sourceName} logged (${solvedCount}/${activeClues.length} sources identified).`;
+          }
+        } else {
+          btn.classList.add("wrong");
+          invFeedbackEl.classList.add("error");
+          invFeedbackEl.textContent = "Not quite — check the clue analysis and nearby pollution trail.";
+        }
+      });
+
+      invChoicesEl.appendChild(btn);
+    }
+
+    invModalEl.classList.remove("hidden");
+  }
+
+  btnInvClose.addEventListener("click", closeInvestigationModal);
 
   function resetScannerAndClues(levelId) {
     scanner.energy = scanner.maxEnergy;
@@ -479,6 +681,9 @@
       y: spot.y,
       clueName: spot.label,
       revealed: false,
+      investigated: false,
+      sourceIdentified: false,
+      identifiedSource: null,
       revealFlash: 0,
     }));
 
@@ -488,6 +693,8 @@
       activeFollow: false,
     }));
     followedTrail = null;
+    nearbyHotspot = null;
+    closeInvestigationModal();
   }
 
   function pointToSegmentDistance(px, py, x1, y1, x2, y2) {
@@ -535,8 +742,27 @@
   }
 
   window.addEventListener("keydown", (event) => {
+    if (isInvestigating) {
+      if (event.key === "Escape" || (event.code === "KeyE" && !event.repeat)) {
+        event.preventDefault();
+        closeInvestigationModal();
+      }
+      return;
+    }
     if (event.key === "Escape" && currentScreen !== "menu") {
       setScreen("menu");
+      return;
+    }
+    if (currentScreen === "playing" && event.code === "KeyE") {
+      event.preventDefault();
+      if (!event.repeat) {
+        if (nearbyHotspot) {
+          openInvestigationModal(nearbyHotspot);
+        } else {
+          scanner.bannerText = "Move closer to a suspicious location to investigate.";
+          scanner.bannerTimer = 1.4;
+        }
+      }
       return;
     }
     if (currentScreen === "playing" && event.code === "Space") {
@@ -681,6 +907,22 @@
     }
   }
 
+  function updateNearbyHotspot() {
+    const map = LEVEL_MAPS[currentLevel] || LEVEL_MAPS[1];
+    let closest = null;
+    let closestDist = Infinity;
+
+    for (const spot of map.hotspots) {
+      const dist = Math.hypot(player.x - spot.x, player.y - spot.y);
+      if (dist <= spot.radius + 32 && dist < closestDist) {
+        closest = spot;
+        closestDist = dist;
+      }
+    }
+
+    nearbyHotspot = closest;
+  }
+
   function update(dt) {
     elapsed += dt;
 
@@ -699,9 +941,12 @@
     }
 
     if (currentScreen === "playing") {
-      updatePlayer(dt);
+      if (!isInvestigating) {
+        updatePlayer(dt);
+      }
       updateScanner(dt);
       updateTrails();
+      updateNearbyHotspot();
     }
   }
 
@@ -1013,18 +1258,23 @@
 
     // Proximity label
     if (isNear) {
-      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
-      const labelWidth = Math.max(130, spot.label.length * 6.8 + 20);
+      const clue = activeClues.find((c) => c.id === spot.id);
+      const promptText = clue && clue.sourceIdentified
+        ? `[E] Solved: ${spot.label}`
+        : `[E] Investigate: ${spot.label}`;
+      ctx.font = "600 11px system-ui, -apple-system, sans-serif";
+      const labelWidth = Math.max(150, ctx.measureText(promptText).width + 20);
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
       ctx.fillRect(-labelWidth / 2, -spot.radius - 28, labelWidth, 22);
       ctx.strokeStyle = "#34d399";
       ctx.lineWidth = 1.5;
       ctx.strokeRect(-labelWidth / 2, -spot.radius - 28, labelWidth, 22);
 
       ctx.fillStyle = "#ecfdf5";
-      ctx.font = "600 11px system-ui, -apple-system, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(spot.label, 0, -spot.radius - 17);
+      ctx.fillText(promptText, 0, -spot.radius - 17);
     }
 
     ctx.restore();
@@ -1362,20 +1612,21 @@
         ctx.stroke();
       }
 
-      // Glowing clue badge above revealed hotspot
-      ctx.fillStyle = "rgba(6, 95, 70, 0.9)";
-      ctx.strokeStyle = "#34d399";
+      // Glowing clue / solved badge above revealed hotspot
+      const isSolved = clue.sourceIdentified;
+      ctx.fillStyle = isSolved ? "rgba(16, 185, 129, 0.95)" : "rgba(6, 95, 70, 0.9)";
+      ctx.strokeStyle = isSolved ? "#a7f3d0" : "#34d399";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(-24, -44, 48, 16, 8);
+      ctx.roundRect(-26, -44, 52, 16, 8);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = "#ecfdf5";
+      ctx.fillStyle = isSolved ? "#022c22" : "#ecfdf5";
       ctx.font = "700 9px system-ui, -apple-system, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("CLUE", 0, -36);
+      ctx.fillText(isSolved ? "SOLVED" : "CLUE", 0, -36);
 
       ctx.restore();
     }
@@ -1479,6 +1730,45 @@
     ctx.restore();
   }
 
+  function drawInvestigationProgress() {
+    const total = activeClues.length;
+    const solved = activeClues.filter((c) => c.sourceIdentified).length;
+    const ratio = total > 0 ? solved / total : 0;
+
+    const px = 16;
+    const py = 56;
+    const pw = 210;
+    const ph = 38;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(px, py, pw, ph, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "600 11px system-ui, -apple-system, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`Investigation: ${solved}/${total} Sources`, px + 12, py + 12);
+
+    ctx.fillStyle = "rgba(51, 65, 85, 0.9)";
+    ctx.beginPath();
+    ctx.roundRect(px + 12, py + 23, pw - 24, 7, 4);
+    ctx.fill();
+
+    if (ratio > 0) {
+      ctx.fillStyle = solved === total ? "#34d399" : "#38bdf8";
+      ctx.beginPath();
+      ctx.roundRect(px + 12, py + 23, (pw - 24) * ratio, 7, 4);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function render() {
     ctx.setTransform(canvasScaleX, 0, 0, canvasScaleY, 0, 0);
     ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
@@ -1489,13 +1779,14 @@
       drawScanner();
       drawPlayer();
       drawScannerHUD();
+      drawInvestigationProgress();
 
       // Subtle control hint at bottom-left
       ctx.textAlign = "left";
       ctx.textBaseline = "bottom";
       ctx.fillStyle = "rgba(248, 250, 252, 0.85)";
       ctx.font = "600 12px system-ui, -apple-system, sans-serif";
-      ctx.fillText("Move: WASD / Arrows  |  Scan: SPACE", 18, LOGICAL_HEIGHT - 12);
+      ctx.fillText("Move: WASD / Arrows  |  Scan: SPACE  |  Investigate: E", 18, LOGICAL_HEIGHT - 12);
 
       // Subtle engine telemetry badge
       ctx.textAlign = "right";
