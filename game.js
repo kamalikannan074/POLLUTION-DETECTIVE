@@ -63,9 +63,9 @@
     },
     {
       id: 5,
-      name: "Redstone Quarry",
+      name: "The Contaminated River",
       difficulty: "Hard",
-      description: "Contain heavy metal tailings and dust clouds.",
+      description: "Trace multiple industrial discharge points and contaminated river regions downstream.",
     },
     {
       id: 6,
@@ -217,34 +217,44 @@
       ],
     },
     5: {
-      skyTop: "#7c2d12",
-      skyBottom: "#fed7aa",
-      hillColor: "#78350f",
-      groundTop: "#b45309",
-      groundBottom: "#78350f",
+      skyTop: "#0369a1",
+      skyBottom: "#bae6fd",
+      hillColor: "#0f766e",
+      groundTop: "#10b981",
+      groundBottom: "#064e3b",
       rivers: [
-        { points: [[800, 245], [770, 390], [835, 540]], width: 58, color: "#0369a1", shimmer: "#bae6fd" },
+        { points: [[150, 245], [320, 345], [540, 410], [820, 540]], width: 76, color: "#0284c7", shimmer: "#bae6fd", flowSpeed: 42 },
+        { points: [[645, 245], [585, 335], [540, 410]], width: 52, color: "#0369a1", shimmer: "#7dd3fc", flowSpeed: 36 },
+      ],
+      contaminatedRegions: [
+        { x: 325, y: 345, rx: 46, ry: 24, color: "rgba(168, 85, 247, 0.42)", label: "Dye Plume Zone" },
+        { x: 565, y: 395, rx: 52, ry: 28, color: "rgba(132, 204, 22, 0.42)", label: "Solvent Mixing Zone" },
+        { x: 740, y: 495, rx: 58, ry: 30, color: "rgba(234, 179, 8, 0.38)", label: "Downstream Sludge" },
       ],
       roads: [
-        { points: [[0, 395], [420, 370], [650, 440], [960, 420]], width: 52, color: "#57534e", stripeColor: "#a8a29e" },
+        { points: [[0, 470], [450, 465], [960, 440]], width: 38, color: "#57534e", stripeColor: "#d6d3d1" },
       ],
       factories: [
-        { x: 150, y: 175, w: 155, h: 82, color: "#78716c", roofColor: "#44403c", stacks: 2, label: "Crusher Plant" },
-        { x: 540, y: 185, w: 140, h: 74, color: "#57534e", roofColor: "#292524", stacks: 2, label: "Tailings Silo" },
+        { x: 110, y: 175, w: 140, h: 74, color: "#64748b", roofColor: "#334155", stacks: 2, label: "Dye Works" },
+        { x: 425, y: 172, w: 145, h: 76, color: "#475569", roofColor: "#1e293b", stacks: 2, label: "Solvent Plant" },
+        { x: 720, y: 180, w: 150, h: 76, color: "#52525b", roofColor: "#27272a", stacks: 2, label: "Refinery Annex" },
       ],
       trees: [
-        { x: 70, y: 475, scale: 0.9, color: "#15803d" },
-        { x: 430, y: 300, scale: 0.85, color: "#166534" },
-        { x: 905, y: 315, scale: 0.95, color: "#15803d" },
+        { x: 65, y: 325, scale: 0.95, color: "#047857" },
+        { x: 245, y: 420, scale: 0.9, color: "#059669" },
+        { x: 410, y: 305, scale: 0.85, color: "#065f46" },
+        { x: 890, y: 315, scale: 1.0, color: "#047857" },
+        { x: 95, y: 505, scale: 0.95, color: "#065f46" },
       ],
       hotspots: [
-        { id: "l5-dump", x: 295, y: 450, label: "Heavy Metal Tailings", kind: "dump", radius: 26 },
-        { id: "l5-vent", x: 585, y: 320, label: "Silica Dust Vent", kind: "vent", radius: 26 },
-        { id: "l5-slick", x: 775, y: 425, label: "Acidic Quarry Runoff", kind: "slick", radius: 26 },
+        { id: "l5-pipe-1", x: 245, y: 315, label: "Upstream Dye Outfall", kind: "pipe", radius: 26 },
+        { id: "l5-pipe-2", x: 560, y: 310, label: "Tributary Solvent Pipe", kind: "pipe", radius: 26 },
+        { id: "l5-pipe-3", x: 745, y: 415, label: "Riverside Sludge Drain", kind: "slick", radius: 26 },
       ],
       trails: [
-        { id: "l5-land", type: "land", label: "Haul Truck Tailings", points: [[220, 265], [260, 365], [295, 450]] },
-        { id: "l5-air", type: "air", label: "Silica Dust Drift", points: [[585, 320], [670, 360], [775, 425]] },
+        { id: "l5-water-1", type: "water", label: "Dye Current Trail", points: [[195, 255], [245, 315], [325, 345], [440, 380]] },
+        { id: "l5-water-2", type: "water", label: "Tributary Solvent Flow", points: [[510, 255], [560, 310], [565, 395]] },
+        { id: "l5-water-3", type: "water", label: "Downstream Sludge Current", points: [[785, 265], [745, 415], [740, 495]] },
       ],
     },
     6: {
@@ -431,6 +441,8 @@
       completeSummaryEl.textContent = "You scanned the forest floor, uncovered all 3 hidden dumping sites, and traced every contaminated soil source.";
     } else if (levelId === 4) {
       completeSummaryEl.textContent = "You tracked shifting wind plumes across The Toxic City and pinpointed the factory and vehicle emitters.";
+    } else if (levelId === 5) {
+      completeSummaryEl.textContent = "You traced every contaminated river current upstream and shut down all 3 riverside discharge points.";
     } else {
       completeSummaryEl.textContent = `All ${requiredTotal} true pollution sources in ${levelObj ? levelObj.name : "this zone"} have been identified.`;
     }
@@ -599,23 +611,23 @@
       sources: ["Polymer Works", "Botanical Greenhouse", "Water Tower"],
       correctSource: "Polymer Works",
     },
-    "l5-dump": {
-      pollutionType: "Land Pollution",
-      clueText: "Crushed rock tailings laced with lead and zinc are piled beside the haul road.",
-      sources: ["Crusher Plant", "Hiking Trailhead", "Picnic Shelter"],
-      correctSource: "Crusher Plant",
-    },
-    "l5-vent": {
-      pollutionType: "Air Pollution",
-      clueText: "Fine silica dust clouds are escaping from an unsealed silo exhaust chute.",
-      sources: ["Tailings Silo", "Mountain Breeze", "Campfire Pit"],
-      correctSource: "Tailings Silo",
-    },
-    "l5-slick": {
+    "l5-pipe-1": {
       pollutionType: "Water Pollution",
-      clueText: "Acidic quarry drainage is turning the eastern stream rust-orange with dissolved iron.",
-      sources: ["Crusher Pit Drainage", "Glacier Melt", "Trout Hatchery"],
-      correctSource: "Crusher Pit Drainage",
+      clueText: "Violet industrial dye is surging from a submerged bank pipe and coloring the main river current.",
+      sources: ["Dye Works", "River Ferry", "Willow Orchard"],
+      correctSource: "Dye Works",
+    },
+    "l5-pipe-2": {
+      pollutionType: "Water Pollution",
+      clueText: "Chlorinated solvent effluent is entering the northern tributary and mixing into the main channel.",
+      sources: ["Solvent Plant", "Fish Hatchery", "Storm Culvert"],
+      correctSource: "Solvent Plant",
+    },
+    "l5-pipe-3": {
+      pollutionType: "Water Pollution",
+      clueText: "Heavy hydrocarbon sludge is seeping from an unauthorized riverside drain into the lower bend.",
+      sources: ["Refinery Annex", "Canoe Dock", "Gravel Quarry"],
+      correctSource: "Refinery Annex",
     },
     "l6-pipe": {
       pollutionType: "Water Pollution",
@@ -1289,19 +1301,64 @@
     drawPathStroke(river.points, river.width + 8, "rgba(6, 78, 59, 0.35)");
     drawPathStroke(river.points, river.width, river.color);
 
+    const flowSpeed = river.flowSpeed || 28;
     ctx.save();
     ctx.strokeStyle = river.shimmer;
     ctx.globalAlpha = 0.45;
     ctx.lineWidth = 3;
     ctx.setLineDash([16, 22]);
-    ctx.lineDashOffset = -elapsed * 28;
+    ctx.lineDashOffset = -elapsed * flowSpeed;
     ctx.beginPath();
     ctx.moveTo(river.points[0][0], river.points[0][1]);
     for (let i = 1; i < river.points.length; i++) {
       ctx.lineTo(river.points[i][0], river.points[i][1]);
     }
     ctx.stroke();
+
+    // Flowing water current particles moving downstream
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(224, 242, 254, 0.55)";
+    for (let i = 0; i < river.points.length - 1; i++) {
+      const [x1, y1] = river.points[i];
+      const [x2, y2] = river.points[i + 1];
+      for (let k = 0; k < 2; k++) {
+        const t = ((elapsed * (flowSpeed / 85) + i * 0.33 + k * 0.5) % 1);
+        const px = x1 + (x2 - x1) * t;
+        const py = y1 + (y2 - y1) * t;
+        ctx.beginPath();
+        ctx.arc(px, py, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
     ctx.restore();
+  }
+
+  function drawContaminatedRegions(regions) {
+    if (!regions || regions.length === 0) return;
+
+    const pulse = 1 + 0.06 * Math.sin(elapsed * 2.4);
+    for (const region of regions) {
+      ctx.save();
+      ctx.translate(region.x, region.y);
+      ctx.fillStyle = region.color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, region.rx * pulse, region.ry * pulse, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(254, 240, 138, 0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 5]);
+      ctx.stroke();
+
+      if (region.label) {
+        ctx.fillStyle = "rgba(248, 250, 252, 0.85)";
+        ctx.font = "600 10px system-ui, -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(region.label, 0, 0);
+      }
+      ctx.restore();
+    }
   }
 
   function drawFactory(factory) {
@@ -1632,10 +1689,11 @@
     ctx.fillStyle = groundGrad;
     ctx.fillRect(0, 255, LOGICAL_WIDTH, LOGICAL_HEIGHT - 255);
 
-    // Rivers & Roads
+    // Rivers & Contaminated Regions & Roads
     for (const river of map.rivers) {
       drawRiver(river);
     }
+    drawContaminatedRegions(map.contaminatedRegions);
     for (const road of map.roads) {
       drawRoad(road);
     }
@@ -2041,7 +2099,7 @@
   }
 
   function drawTutorialGuide() {
-    if (currentLevel !== 1 && currentLevel !== 2 && currentLevel !== 3 && currentLevel !== 4) return;
+    if (currentLevel !== 1 && currentLevel !== 2 && currentLevel !== 3 && currentLevel !== 4 && currentLevel !== 5) return;
 
     let stepNum = 1;
     let prompt = "";
@@ -2058,6 +2116,9 @@
     } else if (currentLevel === 4) {
       stepNum = 2;
       prompt = "Level 4: Watch the shifting wind plumes and identify all 3 urban pollution sources.";
+    } else if (currentLevel === 5) {
+      stepNum = 2;
+      prompt = "Level 5: Trace the flowing river currents upstream to identify all 3 discharge points.";
     } else {
       const mainClue = activeClues[0];
       const hasMoved = Math.hypot(player.x - LOGICAL_WIDTH / 2, player.y - 410) > 35;
