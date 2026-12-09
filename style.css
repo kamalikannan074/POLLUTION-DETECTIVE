@@ -306,7 +306,7 @@ kbd {
 
 .levels-panel {
   width: min(94%, 780px);
-  padding: 24px 28px;
+  padding: 22px 26px;
 }
 
 .level-grid {
@@ -325,7 +325,7 @@ kbd {
   padding: 13px 14px;
   border-radius: 12px;
   border: 1px solid rgba(148, 163, 184, 0.25);
-  background: rgba(30, 41, 59, 0.8);
+  background: rgba(30, 41, 59, 0.78);
   color: #f8fafc;
   cursor: pointer;
   transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
@@ -334,14 +334,14 @@ kbd {
 .level-card:hover:not(:disabled) {
   transform: translateY(-2px);
   border-color: #34d399;
-  background: rgba(30, 41, 59, 0.96);
+  background: rgba(30, 41, 59, 0.95);
 }
 
 .level-card.locked {
   opacity: 0.55;
   cursor: not-allowed;
-  background: rgba(15, 23, 42, 0.72);
-  border-color: rgba(148, 163, 184, 0.15);
+  background: rgba(15, 23, 42, 0.7);
+  border-color: rgba(148, 163, 184, 0.14);
 }
 
 .level-card-header {
@@ -370,38 +370,27 @@ kbd {
   padding: 2px 7px;
   border-radius: 999px;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
 }
 
-.difficulty-easy {
+.diff-easy {
   background: rgba(16, 185, 129, 0.2);
   color: #6ee7b7;
 }
 
-.difficulty-medium {
+.diff-medium {
   background: rgba(245, 158, 11, 0.2);
   color: #fcd34d;
 }
 
-.difficulty-hard {
+.diff-hard {
   background: rgba(249, 115, 22, 0.22);
   color: #fdba74;
 }
 
-.difficulty-expert {
+.diff-expert {
   background: rgba(239, 68, 68, 0.22);
   color: #fca5a5;
-}
-
-.level-status {
-  margin-top: auto;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #6ee7b7;
-}
-
-.level-card.locked .level-status {
-  color: #94a3b8;
 }
 
 .level-desc {
@@ -410,11 +399,20 @@ kbd {
   line-height: 1.35;
 }
 
-.levels-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
+.level-status {
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.level-status.unlocked {
+  color: #38bdf8;
+}
+
+.level-status.completed {
+  color: #34d399;
 }
 
 #hud-overlay {
@@ -462,6 +460,6 @@ kbd {
 
 .hud-btn-complete {
   background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  border-color: rgba(167, 243, 208, 0.5);
+  border-color: rgba(167, 243, 208, 0.55);
   color: #022c22;
 }
