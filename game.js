@@ -51,9 +51,9 @@
     },
     {
       id: 3,
-      name: "Skyline Foundry",
+      name: "The Hidden Dumping Ground",
       difficulty: "Medium",
-      description: "Uncover illegal smokestack emissions over the city.",
+      description: "Uncover concealed waste sites and contaminated soil deep in the forest.",
     },
     {
       id: 4,
@@ -140,35 +140,41 @@
       ],
     },
     3: {
-      skyTop: "#475569",
-      skyBottom: "#cbd5e1",
-      hillColor: "#334155",
-      groundTop: "#52525b",
-      groundBottom: "#27272a",
+      skyTop: "#0c4a6e",
+      skyBottom: "#bae6fd",
+      hillColor: "#065f46",
+      groundTop: "#15803d",
+      groundBottom: "#052e16",
       rivers: [
-        { points: [[150, 250], [180, 390], [140, 540]], width: 52, color: "#0e7490", shimmer: "#a5f3fc" },
+        { points: [[785, 245], [740, 365], [800, 540]], width: 52, color: "#0284c7", shimmer: "#bae6fd" },
       ],
       roads: [
-        { points: [[0, 415], [960, 415]], width: 62, color: "#3f3f46", stripeColor: "#fde047" },
-        { points: [[480, 265], [480, 540]], width: 46, color: "#3f3f46", stripeColor: "#fde047" },
+        { points: [[0, 385], [320, 365], [610, 415], [960, 395]], width: 38, color: "#78350f", stripeColor: "#b45309" },
       ],
       factories: [
-        { x: 265, y: 170, w: 165, h: 88, color: "#52525b", roofColor: "#18181b", stacks: 3, label: "Skyline Foundry" },
-        { x: 655, y: 182, w: 145, h: 78, color: "#64748b", roofColor: "#1e293b", stacks: 2, label: "Smelting Works" },
+        { x: 110, y: 185, w: 125, h: 70, color: "#57534e", roofColor: "#292524", stacks: 1, label: "Timber Shed" },
       ],
       trees: [
-        { x: 75, y: 315, scale: 0.85, color: "#047857" },
-        { x: 890, y: 310, scale: 0.9, color: "#065f46" },
-        { x: 865, y: 485, scale: 0.95, color: "#047857" },
+        { x: 65, y: 295, scale: 1.05, color: "#047857" },
+        { x: 265, y: 280, scale: 0.95, color: "#065f46" },
+        { x: 375, y: 310, scale: 1.1, color: "#047857" },
+        { x: 495, y: 285, scale: 1.0, color: "#059669" },
+        { x: 625, y: 295, scale: 1.15, color: "#065f46" },
+        { x: 885, y: 305, scale: 1.05, color: "#047857" },
+        { x: 95, y: 470, scale: 1.1, color: "#065f46" },
+        { x: 245, y: 485, scale: 0.95, color: "#047857" },
+        { x: 430, y: 475, scale: 1.05, color: "#059669" },
+        { x: 660, y: 480, scale: 1.0, color: "#047857" },
+        { x: 890, y: 475, scale: 1.1, color: "#065f46" },
       ],
       hotspots: [
-        { id: "l3-vent", x: 345, y: 315, label: "Unfiltered Exhaust Vent", kind: "vent", radius: 26 },
-        { id: "l3-dump", x: 725, y: 340, label: "Slag Ash Pile", kind: "dump", radius: 26 },
-        { id: "l3-pipe", x: 185, y: 455, label: "Cooling Water Discharge", kind: "pipe", radius: 26 },
+        { id: "l3-soil-1", x: 265, y: 325, label: "Buried Chemical Sump", kind: "dump", radius: 26, hiddenUntilScanned: true },
+        { id: "l3-soil-2", x: 525, y: 455, label: "Concealed Drum Pit", kind: "barrel", radius: 26, hiddenUntilScanned: true },
+        { id: "l3-soil-3", x: 685, y: 325, label: "Contaminated Rootbed", kind: "dump", radius: 26, hiddenUntilScanned: true },
       ],
       trails: [
-        { id: "l3-air", type: "air", label: "Foundry Smog Plume", points: [[345, 315], [470, 315], [610, 330], [725, 340]] },
-        { id: "l3-water", type: "water", label: "Thermal Canal Plume", points: [[185, 455], [160, 370], [155, 290]] },
+        { id: "l3-land-1", type: "land", label: "Contaminated Soil Seepage", points: [[175, 265], [265, 325], [395, 390], [525, 455]] },
+        { id: "l3-land-2", type: "land", label: "Forest Trench Residue", points: [[525, 455], [605, 390], [685, 325]] },
       ],
     },
     4: {
@@ -415,6 +421,8 @@
       completeSummaryEl.textContent = "You traced the Willow Creek runoff and identified the main pollution source: Old Mill Drain.";
     } else if (levelId === 2) {
       completeSummaryEl.textContent = "You saw through the misleading harbor signals and traced the main spill to Dock Depot Bilge.";
+    } else if (levelId === 3) {
+      completeSummaryEl.textContent = "You scanned the forest floor, uncovered all 3 hidden dumping sites, and traced every contaminated soil source.";
     } else {
       completeSummaryEl.textContent = `All ${requiredTotal} true pollution sources in ${levelObj ? levelObj.name : "this zone"} have been identified.`;
     }
@@ -547,23 +555,23 @@
       sources: ["Dock Depot Bilge", "Pier Warehouse", "Harbor Ferry"],
       correctSource: "Dock Depot Bilge",
     },
-    "l3-vent": {
-      pollutionType: "Air Pollution",
-      clueText: "Dense sulfur dioxide and soot are venting unfiltered at ground level from a cracked duct.",
-      sources: ["Skyline Foundry", "City Bakery", "Subway Station"],
-      correctSource: "Skyline Foundry",
+    "l3-soil-1": {
+      pollutionType: "Contaminated Soil",
+      clueText: "Soil core samples show high concentrations of buried wood-preservative solvents seeping beneath the moss.",
+      sources: ["Timber Shed Storage", "Forest Compost", "Pine Needle Layer"],
+      correctSource: "Timber Shed Storage",
     },
-    "l3-dump": {
-      pollutionType: "Land Pollution",
-      clueText: "A mound of fine metallic slag ash is blowing across the yard without containment tarps.",
-      sources: ["Smelting Works", "Botanical Garden", "Public Library"],
-      correctSource: "Smelting Works",
+    "l3-soil-2": {
+      pollutionType: "Contaminated Soil",
+      clueText: "Shallow-buried industrial drums are rusting through and staining the forest loam bright yellow-green.",
+      sources: ["Illegal Midnight Dumper", "Ranger Campfire", "Natural Clay"],
+      correctSource: "Illegal Midnight Dumper",
     },
-    "l3-pipe": {
-      pollutionType: "Water Pollution",
-      clueText: "Superheated cooling water mixed with metal shavings is raising the canal temperature.",
-      sources: ["Skyline Foundry Cooling", "Fire Hydrant", "Canal Lock"],
-      correctSource: "Skyline Foundry Cooling",
+    "l3-soil-3": {
+      pollutionType: "Contaminated Soil",
+      clueText: "Tree roots are absorbing heavy chemical leachate migrating along the buried forest drainage trench.",
+      sources: ["Timber Shed Washbay", "Mountain Spring", "Fallen Leaves"],
+      correctSource: "Timber Shed Washbay",
     },
     "l4-barrels": {
       pollutionType: "Land Pollution",
@@ -988,6 +996,10 @@
     let closestDist = Infinity;
 
     for (const spot of map.hotspots) {
+      const clue = activeClues.find((c) => c.id === spot.id);
+      if (spot.hiddenUntilScanned && (!clue || !clue.revealed)) {
+        continue;
+      }
       const dist = Math.hypot(player.x - spot.x, player.y - spot.y);
       if (dist <= spot.radius + 32 && dist < closestDist) {
         closest = spot;
@@ -1277,12 +1289,38 @@
   }
 
   function drawHotspot(spot) {
+    const clue = activeClues.find((c) => c.id === spot.id);
+    const isConcealed = Boolean(spot.hiddenUntilScanned && (!clue || !clue.revealed));
     const dist = Math.hypot(player.x - spot.x, player.y - spot.y);
     const isNear = dist <= spot.radius + 28;
     const pulse = 0.55 + 0.45 * Math.sin(elapsed * 4);
 
     ctx.save();
     ctx.translate(spot.x, spot.y);
+
+    if (isConcealed) {
+      // Subtle discolored forest soil patch until discovered by SPACE scanner
+      ctx.fillStyle = "rgba(120, 53, 15, 0.35)";
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 16, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (isNear) {
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.fillRect(-78, -32, 156, 20);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(-78, -32, 156, 20);
+        ctx.fillStyle = "#7dd3fc";
+        ctx.font = "600 10px system-ui, -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("Scan [SPACE] to uncover", 0, -22);
+      }
+
+      ctx.restore();
+      return;
+    }
 
     // Investigation ring
     ctx.strokeStyle = isNear
@@ -1854,7 +1892,7 @@
   }
 
   function drawTutorialGuide() {
-    if (currentLevel !== 1 && currentLevel !== 2) return;
+    if (currentLevel !== 1 && currentLevel !== 2 && currentLevel !== 3) return;
 
     let stepNum = 1;
     let prompt = "";
@@ -1862,6 +1900,12 @@
     if (currentLevel === 2) {
       stepNum = 2;
       prompt = "Level 2: Scan competing signals, rule out false leads, and identify the true source.";
+    } else if (currentLevel === 3) {
+      const revealedCount = activeClues.filter((c) => c.revealed).length;
+      stepNum = revealedCount < activeClues.length ? 2 : 3;
+      prompt = revealedCount < activeClues.length
+        ? `Level 3: Scan the forest floor with SPACE to uncover hidden waste (${revealedCount}/${activeClues.length} found).`
+        : "Level 3: All hidden waste uncovered! Investigate each contaminated soil site with E.";
     } else {
       const mainClue = activeClues[0];
       const hasMoved = Math.hypot(player.x - LOGICAL_WIDTH / 2, player.y - 410) > 35;
