@@ -638,6 +638,39 @@ kbd {
   border-color: #fecaca;
 }
 
+.complete-card.final-victory-card {
+  width: min(92%, 580px);
+  border-color: rgba(251, 191, 36, 0.65);
+  background: linear-gradient(160deg, rgba(6, 78, 59, 0.92) 0%, rgba(15, 23, 42, 0.94) 100%);
+  box-shadow: 0 0 40px rgba(251, 191, 36, 0.22);
+}
+
+.final-victory-banner {
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.25) 0%, rgba(16, 185, 129, 0.25) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  color: #fde68a;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.gameover-card {
+  border-color: rgba(248, 113, 113, 0.45);
+  background: linear-gradient(180deg, rgba(30, 27, 38, 0.92) 0%, rgba(15, 23, 42, 0.94) 100%);
+}
+
+.complete-actions {
+  flex-wrap: wrap;
+}
+
+.complete-actions .menu-btn {
+  min-width: 120px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+}
+
 #hud-overlay {
   position: absolute;
   top: 14px;

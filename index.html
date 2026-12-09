@@ -159,14 +159,19 @@
 
       <!-- Level Completion Screen -->
       <section id="level-complete-screen" class="ui-overlay hidden" aria-label="Level Complete">
-        <div class="panel-card complete-card">
-          <p class="brand-kicker">CASE CLOSED</p>
+        <div id="complete-card" class="panel-card complete-card">
+          <p id="complete-kicker" class="brand-kicker">CASE CLOSED</p>
           <h2 id="complete-title">Level 01 Complete!</h2>
+          <div id="final-victory-banner" class="final-victory-banner hidden">
+            All 6 Environmental Mysteries Solved!
+          </div>
           <div id="complete-stars" class="complete-stars" aria-label="Level Rating"></div>
           <p id="complete-summary" class="complete-summary"></p>
           <div id="complete-score-box" class="complete-score-box"></div>
           <div id="complete-unlock-badge" class="complete-unlock-badge"></div>
-          <div class="story-actions">
+          <div class="story-actions complete-actions">
+            <button id="btn-complete-menu" class="menu-btn" type="button">Main Menu</button>
+            <button id="btn-complete-retry" class="menu-btn" type="button">Retry</button>
             <button id="btn-complete-levels" class="menu-btn" type="button">Level Select</button>
             <button id="btn-complete-next" class="menu-btn menu-btn-primary" type="button">Next Level</button>
           </div>
@@ -175,12 +180,13 @@
 
       <!-- Safety Compromised / Time Expired Screen -->
       <section id="game-over-screen" class="ui-overlay hidden" aria-label="Game Over">
-        <div class="panel-card complete-card">
+        <div class="panel-card complete-card gameover-card">
           <p id="gameover-kicker" class="brand-kicker danger-kicker">HAZARD ALERT</p>
           <h2 id="gameover-title" class="danger-title">Safety Compromised!</h2>
           <p id="gameover-summary" class="complete-summary">
             Toxic exposure reached critical levels. Watch out for contaminated zones and moving hazards.
           </p>
+          <div id="gameover-results-box" class="complete-score-box"></div>
           <div class="story-actions">
             <button id="btn-retry-menu" class="menu-btn" type="button">Main Menu</button>
             <button id="btn-retry-level" class="menu-btn menu-btn-primary" type="button">Retry Level</button>

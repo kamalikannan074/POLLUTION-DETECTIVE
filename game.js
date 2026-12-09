@@ -29,7 +29,10 @@
   const invFeedbackEl = document.getElementById("inv-feedback");
   const btnInvClose = document.getElementById("btn-inv-close");
   const completeScreenEl = document.getElementById("level-complete-screen");
+  const completeCardEl = document.getElementById("complete-card");
+  const completeKickerEl = document.getElementById("complete-kicker");
   const completeTitleEl = document.getElementById("complete-title");
+  const finalVictoryBannerEl = document.getElementById("final-victory-banner");
   const completeStarsEl = document.getElementById("complete-stars");
   const completeSummaryEl = document.getElementById("complete-summary");
   const completeScoreBoxEl = document.getElementById("complete-score-box");
@@ -39,6 +42,7 @@
   const gameOverKickerEl = document.getElementById("gameover-kicker");
   const gameOverTitleEl = document.getElementById("gameover-title");
   const gameOverSummaryEl = document.getElementById("gameover-summary");
+  const gameOverResultsBoxEl = document.getElementById("gameover-results-box");
   const pauseScreenEl = document.getElementById("pause-screen");
   const pauseActionsEl = document.getElementById("pause-actions");
   const restartConfirmBoxEl = document.getElementById("restart-confirm-box");
@@ -546,6 +550,19 @@
       gameOverTitleEl.textContent = "Safety Compromised!";
       gameOverSummaryEl.textContent = "Toxic exposure reached critical levels. Watch out for contaminated zones and moving hazards.";
     }
+
+    const revealedCount = activeClues.filter((c) => c.revealed).length;
+    const { solvedCount, totalCount } = checkLevelCompletion();
+    const totalSecs = Math.max(0, Math.ceil(levelTimer));
+    const timeStr = `${String(Math.floor(totalSecs / 60)).padStart(2, "0")}:${String(totalSecs % 60).padStart(2, "0")}`;
+
+    gameOverResultsBoxEl.innerHTML = `
+      <div class="score-row"><span>Clues Discovered</span><span>${revealedCount} / ${activeClues.length}</span></div>
+      <div class="score-row"><span>Sources Identified</span><span>${solvedCount} / ${totalCount}</span></div>
+      <div class="score-row"><span>Time Remaining</span><span>${timeStr}</span></div>
+      <div class="score-row score-row-total"><span>Score Earned</span><span>${score} pts</span></div>
+    `;
+
     setScreen("gameover");
   }
 
@@ -606,7 +623,13 @@
     const padded = String(levelId).padStart(2, "0");
 
     const requiredTotal = activeClues.filter((c) => !c.isMisleading).length;
-    completeTitleEl.textContent = `Level ${padded} Complete!`;
+    const revealedTotal = activeClues.filter((c) => c.revealed).length;
+    const isFinalLevel = levelId === LEVELS.length;
+
+    completeCardEl.classList.toggle("final-victory-card", isFinalLevel);
+    finalVictoryBannerEl.classList.toggle("hidden", !isFinalLevel);
+    completeKickerEl.textContent = isFinalLevel ? "GRAND FINALE — GREENHAVEN SAVED" : "CASE CLOSED";
+    completeTitleEl.textContent = isFinalLevel ? "Master Pollution Detective!" : `Level ${padded} Complete!`;
 
     completeStarsEl.innerHTML = "";
     for (let s = 1; s <= 3; s++) {
@@ -616,11 +639,17 @@
       completeStarsEl.appendChild(span);
     }
 
+    const totalCampaignScore = Object.values(bestScores).reduce((sum, val) => sum + (Number(val) || 0), 0);
+    const totalCampaignStars = Object.values(bestStars).reduce((sum, val) => sum + (Number(val) || 0), 0);
+
     completeScoreBoxEl.innerHTML = `
+      <div class="score-row"><span>Clues Discovered</span><span>${revealedTotal} / ${activeClues.length}</span></div>
+      <div class="score-row"><span>Sources Identified</span><span>${requiredTotal} / ${requiredTotal} (${wrongGuesses} wrong)</span></div>
       <div class="score-row"><span>Investigation Score</span><span>${baseScore} pts</span></div>
       <div class="score-row"><span>Safe Investigation Bonus (${Math.round(player.health)}% Safety)</span><span>+${safetyBonus} pts</span></div>
       <div class="score-row"><span>Time Bonus</span><span>+${timeBonus} pts</span></div>
       <div class="score-row score-row-total"><span>Final Score</span><span>${finalScore} pts</span></div>
+      ${isFinalLevel ? `<div class="score-row"><span>Total Campaign Score (${totalCampaignStars}/18 ★)</span><span>${totalCampaignScore} pts</span></div>` : ""}
     `;
     if (levelId === 1) {
       completeSummaryEl.textContent = "You traced the Willow Creek runoff and identified the main pollution source: Old Mill Drain.";
@@ -663,6 +692,8 @@
   document.getElementById("btn-levels-back").addEventListener("click", () => setScreen("menu"));
   document.getElementById("btn-hud-menu").addEventListener("click", () => setScreen("menu"));
   document.getElementById("btn-complete-level").addEventListener("click", () => completeLevel(currentLevel));
+  document.getElementById("btn-complete-menu").addEventListener("click", () => setScreen("menu"));
+  document.getElementById("btn-complete-retry").addEventListener("click", () => startGame(currentLevel));
   document.getElementById("btn-complete-levels").addEventListener("click", () => setScreen("levels"));
   btnCompleteNext.addEventListener("click", () => {
     const nextId = Math.min(currentLevel + 1, LEVELS.length);
