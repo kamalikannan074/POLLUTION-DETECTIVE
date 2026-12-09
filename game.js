@@ -22,6 +22,8 @@
   const hudEl = document.getElementById("hud-overlay");
   const hudLevelLabel = document.getElementById("hud-level-label");
 
+  const STORAGE_KEY = "pollution_detective_progress";
+
   const LEVELS = [
     {
       id: 1,
@@ -37,57 +39,58 @@
     },
     {
       id: 3,
-      name: "Mossy Hollow",
+      name: "Skyline Foundry",
       difficulty: "Medium",
-      description: "Track down illegal chemical dumping in the wetlands.",
+      description: "Uncover illegal smokestack emissions over the city.",
     },
     {
       id: 4,
-      name: "Skyline Foundry",
+      name: "Emerald Marsh",
       difficulty: "Medium",
-      description: "Uncover toxic smokestack emissions over the city.",
+      description: "Track toxic pesticide seepage in the wetlands.",
     },
     {
       id: 5,
-      name: "Rustbelt Refinery",
+      name: "Redstone Quarry",
       difficulty: "Hard",
-      description: "Contain hazardous pipeline leaks across the plant.",
+      description: "Contain heavy metal tailings and dust clouds.",
     },
     {
       id: 6,
-      name: "Apex Industrial Bay",
+      name: "Apex Chemical Plant",
       difficulty: "Expert",
-      description: "Stop the source behind Greenhaven's pollution crisis.",
+      description: "Shut down the master polluter behind Greenhaven's crisis.",
     },
   ];
-
-  const STORAGE_KEY = "pollution_detective_progress";
 
   function loadProgress() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        return {
-          unlockedLevel: Math.max(1, Math.min(LEVELS.length, Number(parsed.unlockedLevel) || 1)),
-          completedLevels: Array.isArray(parsed.completedLevels) ? parsed.completedLevels : [],
-        };
-      }
+      if (!raw) return { unlockedLevel: 1, completedLevels: [] };
+      const parsed = JSON.parse(raw);
+      return {
+        unlockedLevel: Math.min(Math.max(Number(parsed.unlockedLevel) || 1, 1), LEVELS.length),
+        completedLevels: Array.isArray(parsed.completedLevels) ? parsed.completedLevels : [],
+      };
     } catch {
-      // Ignore storage errors and fall back to default progress.
+      return { unlockedLevel: 1, completedLevels: [] };
     }
-    return { unlockedLevel: 1, completedLevels: [] };
   }
 
-  function saveProgress(progress) {
+  function saveProgress() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ unlockedLevel, completedLevels })
+      );
     } catch {
-      // Ignore storage errors.
+      // Ignore storage errors in restricted environments
     }
   }
 
   const progress = loadProgress();
+  let unlockedLevel = progress.unlockedLevel;
+  let completedLevels = progress.completedLevels;
 
   let currentScreen = "menu";
   let currentLevel = 1;
@@ -110,57 +113,40 @@
     alpha: 0.25 + (i % 4) * 0.1,
   }));
 
-  function getLevelById(id) {
-    return LEVELS.find((lvl) => lvl.id === id) || LEVELS[0];
+  function getLevelLabel(levelId) {
+    const level = LEVELS.find((item) => item.id === levelId);
+    const padded = String(levelId).padStart(2, "0");
+    return level ? `Level ${padded}: ${level.name}` : `Level ${padded}`;
   }
 
-  function renderLevelGrid() {
+  function renderLevelCards() {
     levelGridEl.innerHTML = "";
 
     for (const level of LEVELS) {
-      const isUnlocked = level.id <= progress.unlockedLevel;
-      const isCompleted = progress.completedLevels.includes(level.id);
+      const isLocked = level.id > unlockedLevel;
+      const isCompleted = completedLevels.includes(level.id);
 
       const card = document.createElement("button");
       card.type = "button";
-      card.className = `level-card${isUnlocked ? "" : " locked"}`;
-      card.disabled = !isUnlocked;
+      card.className = `level-card${isLocked ? " locked" : ""}`;
+      card.disabled = isLocked;
+      card.dataset.level = String(level.id);
 
-      const header = document.createElement("div");
-      header.className = "level-card-header";
+      const padded = String(level.id).padStart(2, "0");
+      const diffClass = `difficulty-${level.difficulty.toLowerCase()}`;
+      const statusText = isLocked ? "Locked" : isCompleted ? "Completed" : "Available";
 
-      const tag = document.createElement("span");
-      tag.className = "level-tag";
-      tag.textContent = `Level 0${level.id}`;
+      card.innerHTML = `
+        <div class="level-card-header">
+          <span class="level-tag">Level ${padded}</span>
+          <span class="difficulty-badge ${diffClass}">${level.difficulty}</span>
+        </div>
+        <strong>${level.name}</strong>
+        <span class="level-desc">${level.description}</span>
+        <span class="level-status">${statusText}</span>
+      `;
 
-      const diff = document.createElement("span");
-      diff.className = `difficulty-badge diff-${level.difficulty.toLowerCase()}`;
-      diff.textContent = level.difficulty;
-
-      header.append(tag, diff);
-
-      const title = document.createElement("strong");
-      title.textContent = level.name;
-
-      const desc = document.createElement("span");
-      desc.className = "level-desc";
-      desc.textContent = level.description;
-
-      const status = document.createElement("span");
-      if (isCompleted) {
-        status.className = "level-status completed";
-        status.textContent = "Completed";
-      } else if (isUnlocked) {
-        status.className = "level-status unlocked";
-        status.textContent = "Available";
-      } else {
-        status.className = "level-status";
-        status.textContent = "Locked";
-      }
-
-      card.append(header, title, desc, status);
-
-      if (isUnlocked) {
+      if (!isLocked) {
         card.addEventListener("click", () => openStory(level.id));
       }
 
@@ -170,6 +156,9 @@
 
   function setScreen(screen) {
     currentScreen = screen;
+    if (screen === "levels") {
+      renderLevelCards();
+    }
     mainMenuEl.classList.toggle("hidden", screen !== "menu");
     storyEl.classList.toggle("hidden", screen !== "story");
     instructionsEl.classList.toggle("hidden", screen !== "instructions");
@@ -178,29 +167,26 @@
   }
 
   function openStory(level) {
-    if (level > progress.unlockedLevel) {
-      return;
-    }
+    if (level > unlockedLevel) return;
     pendingLevel = level;
     setScreen("story");
   }
 
   function startGame(level) {
-    const levelData = getLevelById(level);
-    currentLevel = levelData.id;
-    hudLevelLabel.textContent = `Level 0${levelData.id}: ${levelData.name} (${levelData.difficulty})`;
+    if (level > unlockedLevel) return;
+    currentLevel = level;
+    hudLevelLabel.textContent = getLevelLabel(level);
     setScreen("playing");
   }
 
   function completeLevel(levelId) {
-    if (!progress.completedLevels.includes(levelId)) {
-      progress.completedLevels.push(levelId);
+    if (!completedLevels.includes(levelId)) {
+      completedLevels.push(levelId);
     }
-    if (levelId >= progress.unlockedLevel && levelId < LEVELS.length) {
-      progress.unlockedLevel = levelId + 1;
+    if (levelId >= unlockedLevel && unlockedLevel < LEVELS.length) {
+      unlockedLevel = levelId + 1;
     }
-    saveProgress(progress);
-    renderLevelGrid();
+    saveProgress();
     setScreen("levels");
   }
 
@@ -209,13 +195,10 @@
   document.getElementById("btn-story-back").addEventListener("click", () => setScreen("menu"));
   document.getElementById("btn-instructions").addEventListener("click", () => setScreen("instructions"));
   document.getElementById("btn-instructions-back").addEventListener("click", () => setScreen("menu"));
-  document.getElementById("btn-levels").addEventListener("click", () => {
-    renderLevelGrid();
-    setScreen("levels");
-  });
+  document.getElementById("btn-levels").addEventListener("click", () => setScreen("levels"));
   document.getElementById("btn-levels-back").addEventListener("click", () => setScreen("menu"));
-  document.getElementById("btn-hud-complete").addEventListener("click", () => completeLevel(currentLevel));
   document.getElementById("btn-hud-menu").addEventListener("click", () => setScreen("menu"));
+  document.getElementById("btn-complete-level").addEventListener("click", () => completeLevel(currentLevel));
 
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && currentScreen !== "menu") {
@@ -223,11 +206,35 @@
     }
   });
 
+  const MAX_DELTA = 0.05;
+  let canvasScaleX = 1;
+  let canvasScaleY = 1;
+
   function resizeCanvas() {
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = LOGICAL_WIDTH * dpr;
-    canvas.height = LOGICAL_HEIGHT * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const displayWidth = canvas.clientWidth || LOGICAL_WIDTH;
+    const displayHeight = canvas.clientHeight || LOGICAL_HEIGHT;
+    const targetWidth = Math.round(displayWidth * dpr);
+    const targetHeight = Math.round(displayHeight * dpr);
+
+    if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+    }
+
+    canvasScaleX = canvas.width / LOGICAL_WIDTH;
+    canvasScaleY = canvas.height / LOGICAL_HEIGHT;
+    ctx.setTransform(canvasScaleX, 0, 0, canvasScaleY, 0, 0);
+  }
+
+  function screenToLogical(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const normX = (clientX - rect.left) / (rect.width || 1);
+    const normY = (clientY - rect.top) / (rect.height || 1);
+    return {
+      x: normX * LOGICAL_WIDTH,
+      y: normY * LOGICAL_HEIGHT,
+    };
   }
 
   function update(dt) {
@@ -245,6 +252,10 @@
       if (p.x > LOGICAL_WIDTH + 10) {
         p.x = -10;
       }
+    }
+
+    if (currentScreen === "playing") {
+      // Phase 06+ gameplay systems hook in here
     }
   }
 
@@ -396,10 +407,12 @@
   }
 
   function render() {
+    ctx.setTransform(canvasScaleX, 0, 0, canvasScaleY, 0, 0);
+    ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+
     drawEnvironmentalBackground();
 
     if (currentScreen === "playing") {
-      const levelData = getLevelById(currentLevel);
       ctx.fillStyle = "rgba(15, 23, 42, 0.68)";
       ctx.fillRect(LOGICAL_WIDTH / 2 - 220, LOGICAL_HEIGHT / 2 - 54, 440, 108);
       ctx.strokeStyle = "rgba(52, 211, 153, 0.65)";
@@ -410,30 +423,81 @@
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#f8fafc";
       ctx.font = "bold 24px system-ui, -apple-system, sans-serif";
-      ctx.fillText(`Level 0${levelData.id}: ${levelData.name}`, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 12);
+      ctx.fillText(getLevelLabel(currentLevel), LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 12);
 
       ctx.fillStyle = "#6ee7b7";
       ctx.font = "500 15px system-ui, -apple-system, sans-serif";
-      ctx.fillText(`Difficulty: ${levelData.difficulty} — Click "Complete Level" to unlock next.`, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 + 20);
+      ctx.fillText("Investigation scene ready. Use 'Complete Level' to unlock the next level.", LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 + 20);
+
+      // Subtle engine telemetry badge
+      ctx.textAlign = "right";
+      ctx.textBaseline = "bottom";
+      ctx.fillStyle = "rgba(226, 232, 240, 0.78)";
+      ctx.font = "600 12px system-ui, -apple-system, sans-serif";
+      ctx.fillText(`${Math.round(gameEngine.fps)} FPS`, LOGICAL_WIDTH - 16, LOGICAL_HEIGHT - 12);
     }
   }
 
-  function gameLoop(timestamp) {
-    if (!lastTime) {
+  const gameEngine = {
+    rafId: null,
+    running: false,
+    fps: 60,
+    screenToLogical,
+
+    tick(timestamp) {
+      if (!this.running) return;
+
+      if (!lastTime) {
+        lastTime = timestamp;
+      }
+
+      const rawDt = (timestamp - lastTime) / 1000;
+      const dt = Math.min(Math.max(rawDt, 0), MAX_DELTA);
       lastTime = timestamp;
+
+      if (rawDt > 0 && rawDt < 0.5) {
+        const instantFps = 1 / rawDt;
+        this.fps = this.fps * 0.9 + instantFps * 0.1;
+      }
+
+      update(dt);
+      render();
+
+      this.rafId = requestAnimationFrame((ts) => this.tick(ts));
+    },
+
+    start() {
+      if (this.running) return;
+      this.running = true;
+      lastTime = 0;
+      this.rafId = requestAnimationFrame((ts) => this.tick(ts));
+    },
+
+    stop() {
+      this.running = false;
+      if (this.rafId !== null) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+    },
+  };
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      lastTime = 0;
     }
-    const dt = Math.min((timestamp - lastTime) / 1000, 0.1);
-    lastTime = timestamp;
+  });
 
-    update(dt);
-    render();
-
-    requestAnimationFrame(gameLoop);
+  if (typeof ResizeObserver !== "undefined") {
+    const stageEl = document.getElementById("stage");
+    if (stageEl) {
+      const observer = new ResizeObserver(() => resizeCanvas());
+      observer.observe(stageEl);
+    }
   }
 
   resizeCanvas();
-  renderLevelGrid();
   setScreen("menu");
   window.addEventListener("resize", resizeCanvas);
-  requestAnimationFrame(gameLoop);
+  gameEngine.start();
 })();

@@ -325,7 +325,7 @@ kbd {
   padding: 13px 14px;
   border-radius: 12px;
   border: 1px solid rgba(148, 163, 184, 0.25);
-  background: rgba(30, 41, 59, 0.78);
+  background: rgba(30, 41, 59, 0.82);
   color: #f8fafc;
   cursor: pointer;
   transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
@@ -334,14 +334,14 @@ kbd {
 .level-card:hover:not(:disabled) {
   transform: translateY(-2px);
   border-color: #34d399;
-  background: rgba(30, 41, 59, 0.95);
+  background: rgba(30, 41, 59, 0.96);
 }
 
 .level-card.locked {
   opacity: 0.55;
   cursor: not-allowed;
   background: rgba(15, 23, 42, 0.7);
-  border-color: rgba(148, 163, 184, 0.14);
+  border-color: rgba(100, 116, 139, 0.25);
 }
 
 .level-card-header {
@@ -349,7 +349,7 @@ kbd {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  gap: 6px;
+  gap: 8px;
 }
 
 .level-tag {
@@ -367,30 +367,39 @@ kbd {
 .difficulty-badge {
   font-size: 0.68rem;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   padding: 2px 7px;
   border-radius: 999px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.diff-easy {
   background: rgba(16, 185, 129, 0.2);
   color: #6ee7b7;
 }
 
-.diff-medium {
+.difficulty-medium {
   background: rgba(245, 158, 11, 0.2);
   color: #fcd34d;
 }
 
-.diff-hard {
+.difficulty-hard {
   background: rgba(249, 115, 22, 0.22);
   color: #fdba74;
 }
 
-.diff-expert {
+.difficulty-expert {
   background: rgba(239, 68, 68, 0.22);
   color: #fca5a5;
+}
+
+.level-status {
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #6ee7b7;
+}
+
+.level-card.locked .level-status {
+  color: #94a3b8;
 }
 
 .level-desc {
@@ -399,20 +408,20 @@ kbd {
   line-height: 1.35;
 }
 
-.level-status {
-  margin-top: auto;
-  padding-top: 4px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #94a3b8;
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.level-status.unlocked {
-  color: #38bdf8;
+.hud-btn-complete {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(6, 95, 70, 0.88);
+  color: #ecfdf5;
 }
 
-.level-status.completed {
-  color: #34d399;
+.hud-btn-complete:hover {
+  background: rgba(5, 150, 105, 0.95);
 }
 
 #hud-overlay {
@@ -424,12 +433,6 @@ kbd {
   align-items: center;
   justify-content: space-between;
   pointer-events: none;
-}
-
-.hud-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 #hud-level-label {
@@ -456,10 +459,4 @@ kbd {
 
 .hud-btn:hover {
   border-color: #34d399;
-}
-
-.hud-btn-complete {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  border-color: rgba(167, 243, 208, 0.55);
-  color: #022c22;
 }
