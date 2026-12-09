@@ -540,6 +540,14 @@ kbd {
   font-weight: 700;
 }
 
+.danger-kicker {
+  color: #fca5a5;
+}
+
+.panel-card h2.danger-title {
+  color: #f87171;
+}
+
 #hud-overlay {
   position: absolute;
   top: 14px;

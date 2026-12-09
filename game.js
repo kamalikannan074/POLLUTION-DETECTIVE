@@ -33,6 +33,12 @@
   const completeSummaryEl = document.getElementById("complete-summary");
   const completeUnlockBadgeEl = document.getElementById("complete-unlock-badge");
   const btnCompleteNext = document.getElementById("btn-complete-next");
+  const gameOverScreenEl = document.getElementById("game-over-screen");
+  const gameOverKickerEl = document.getElementById("gameover-kicker");
+  const gameOverTitleEl = document.getElementById("gameover-title");
+  const gameOverSummaryEl = document.getElementById("gameover-summary");
+  const pauseScreenEl = document.getElementById("pause-screen");
+  const btnHudPause = document.getElementById("btn-hud-pause");
 
   const STORAGE_KEY = "pollution_detective_progress";
 
@@ -41,36 +47,42 @@
       id: 1,
       name: "The First Clue",
       difficulty: "Easy",
+      timeLimit: 90,
       description: "Tutorial: Trace runoff in Willow Creek to its main pollution source.",
     },
     {
       id: 2,
       name: "Confusing Signals",
       difficulty: "Easy",
+      timeLimit: 120,
       description: "Sift through competing hazard signals and misleading clues at Harbor Docks.",
     },
     {
       id: 3,
       name: "The Hidden Dumping Ground",
       difficulty: "Medium",
+      timeLimit: 135,
       description: "Uncover concealed waste sites and contaminated soil deep in the forest.",
     },
     {
       id: 4,
       name: "The Toxic City",
       difficulty: "Medium",
+      timeLimit: 150,
       description: "Track shifting wind plumes, factory exhaust, and vehicle emissions across the city.",
     },
     {
       id: 5,
       name: "The Contaminated River",
       difficulty: "Hard",
+      timeLimit: 165,
       description: "Trace multiple industrial discharge points and contaminated river regions downstream.",
     },
     {
       id: 6,
       name: "The Ultimate Pollution Mystery",
       difficulty: "Expert",
+      timeLimit: 180,
       description: "Combine every detective skill across forest, river, and industrial zones to solve Greenhaven's crisis.",
     },
   ];
@@ -102,6 +114,10 @@
       hotspots: [
         { id: "l1-pipe", x: 395, y: 325, label: "Leaking Creek Pipe", kind: "pipe", radius: 26 },
       ],
+      contaminatedRegions: [
+        { x: 645, y: 455, rx: 42, ry: 22, color: "rgba(132, 204, 22, 0.36)", label: "Runoff Puddle" },
+      ],
+      hazards: [],
       trails: [
         { id: "l1-water", type: "water", label: "Creek Runoff Current", points: [[205, 265], [310, 300], [395, 325], [460, 415]] },
       ],
@@ -132,6 +148,12 @@
         { id: "l2-barrels", x: 240, y: 425, label: "Rusted Cargo Barrels", kind: "barrel", radius: 26 },
         { id: "l2-vent", x: 350, y: 310, label: "Dockside Steam Vent", kind: "vent", radius: 26 },
         { id: "l2-pipe", x: 515, y: 305, label: "Harbor Drain Outfall", kind: "pipe", radius: 26 },
+      ],
+      contaminatedRegions: [
+        { x: 725, y: 465, rx: 46, ry: 24, color: "rgba(168, 85, 247, 0.38)", label: "Bilge Pool" },
+      ],
+      hazards: [
+        { x: 380, y: 465, vx: 65, vy: 0, minX: 310, maxX: 460, minY: 440, maxY: 490, radius: 18, label: "Drifting Sludge" },
       ],
       trails: [
         { id: "l2-water", type: "water", label: "Harbor Bilge Current", points: [[475, 265], [515, 305], [610, 355], [660, 390], [725, 485]] },
@@ -172,6 +194,12 @@
         { id: "l3-soil-2", x: 525, y: 455, label: "Concealed Drum Pit", kind: "barrel", radius: 26, hiddenUntilScanned: true },
         { id: "l3-soil-3", x: 685, y: 325, label: "Contaminated Rootbed", kind: "dump", radius: 26, hiddenUntilScanned: true },
       ],
+      contaminatedRegions: [
+        { x: 395, y: 390, rx: 42, ry: 22, color: "rgba(234, 179, 8, 0.36)", label: "Toxic Bog" },
+      ],
+      hazards: [
+        { x: 620, y: 395, vx: 70, vy: 0, minX: 560, maxX: 720, minY: 370, maxY: 420, radius: 18, label: "Spore Cloud" },
+      ],
       trails: [
         { id: "l3-land-1", type: "land", label: "Contaminated Soil Seepage", points: [[175, 265], [265, 325], [395, 390], [525, 455]] },
         { id: "l3-land-2", type: "land", label: "Forest Trench Residue", points: [[525, 455], [605, 390], [685, 325]] },
@@ -209,6 +237,13 @@
         { id: "l4-vent", x: 270, y: 305, label: "Smokestack Exhaust Duct", kind: "vent", radius: 26 },
         { id: "l4-truck", x: 565, y: 420, label: "Idling Diesel Yard", kind: "barrel", radius: 26 },
         { id: "l4-pipe", x: 750, y: 315, label: "Polymer Scrubber Vent", kind: "pipe", radius: 26 },
+      ],
+      contaminatedRegions: [
+        { x: 145, y: 430, rx: 40, ry: 22, color: "rgba(132, 204, 22, 0.36)", label: "Canal Runoff" },
+      ],
+      hazards: [
+        { x: 350, y: 445, vx: 75, vy: 0, minX: 250, maxX: 435, minY: 420, maxY: 475, radius: 19, label: "Smog Cloud" },
+        { x: 740, y: 445, vx: 0, vy: 55, minX: 700, maxX: 780, minY: 395, maxY: 495, radius: 19, label: "Acid Mist" },
       ],
       trails: [
         { id: "l4-air-1", type: "air", label: "Power Plant Smog Plume", points: [[270, 260], [270, 305], [370, 330], [450, 355]] },
@@ -251,6 +286,10 @@
         { id: "l5-pipe-2", x: 560, y: 310, label: "Tributary Solvent Pipe", kind: "pipe", radius: 26 },
         { id: "l5-pipe-3", x: 745, y: 415, label: "Riverside Sludge Drain", kind: "slick", radius: 26 },
       ],
+      hazards: [
+        { x: 350, y: 455, vx: 80, vy: 0, minX: 240, maxX: 440, minY: 430, maxY: 485, radius: 18, label: "Toxic Eddy" },
+        { x: 640, y: 335, vx: 0, vy: 60, minX: 600, maxX: 680, minY: 295, maxY: 385, radius: 18, label: "Chemical Foam" },
+      ],
       trails: [
         { id: "l5-water-1", type: "water", label: "Dye Current Trail", points: [[195, 255], [245, 315], [325, 345], [440, 380]] },
         { id: "l5-water-2", type: "water", label: "Tributary Solvent Flow", points: [[510, 255], [560, 310], [565, 395]] },
@@ -268,6 +307,11 @@
       ],
       contaminatedRegions: [
         { x: 485, y: 405, rx: 52, ry: 26, color: "rgba(168, 85, 247, 0.4)", label: "Apex Chemical Plume" },
+        { x: 280, y: 455, rx: 42, ry: 22, color: "rgba(234, 179, 8, 0.36)", label: "Acidic Leachate" },
+      ],
+      hazards: [
+        { x: 340, y: 300, vx: 80, vy: 0, minX: 250, maxX: 425, minY: 285, maxY: 330, radius: 19, label: "Toxic Vapor" },
+        { x: 650, y: 445, vx: 0, vy: 65, minX: 610, maxX: 690, minY: 390, maxY: 495, radius: 19, label: "Chlorine Cloud" },
       ],
       roads: [
         { points: [[0, 355], [960, 355]], width: 52, color: "#1e293b", stripeColor: "#f59e0b" },
@@ -401,6 +445,8 @@
     if (screen !== "playing") {
       keysPressed.clear();
       closeInvestigationModal();
+      isPaused = false;
+      pauseScreenEl.classList.add("hidden");
     }
     if (screen === "levels") {
       renderLevelCards();
@@ -411,6 +457,35 @@
     levelsEl.classList.toggle("hidden", screen !== "levels");
     hudEl.classList.toggle("hidden", screen !== "playing");
     completeScreenEl.classList.toggle("hidden", screen !== "complete");
+    gameOverScreenEl.classList.toggle("hidden", screen !== "gameover");
+  }
+
+  function togglePause() {
+    if (currentScreen !== "playing" || isInvestigating) return;
+    isPaused = !isPaused;
+    if (isPaused) {
+      keysPressed.clear();
+    }
+    pauseScreenEl.classList.toggle("hidden", !isPaused);
+    btnHudPause.textContent = isPaused ? "Resume (P)" : "Pause (P)";
+  }
+
+  function triggerGameOver(reason) {
+    keysPressed.clear();
+    closeInvestigationModal();
+    isPaused = false;
+    pauseScreenEl.classList.add("hidden");
+
+    if (reason === "timeout") {
+      gameOverKickerEl.textContent = "TIME EXPIRED";
+      gameOverTitleEl.textContent = "Out of Time!";
+      gameOverSummaryEl.textContent = "Time ran out before all pollution sources were identified. Try again!";
+    } else {
+      gameOverKickerEl.textContent = "HAZARD ALERT";
+      gameOverTitleEl.textContent = "Safety Compromised!";
+      gameOverSummaryEl.textContent = "Toxic exposure reached critical levels. Watch out for contaminated zones and moving hazards.";
+    }
+    setScreen("gameover");
   }
 
   function openStory(level) {
@@ -490,6 +565,11 @@
     const nextId = Math.min(currentLevel + 1, LEVELS.length);
     startGame(nextId);
   });
+  document.getElementById("btn-retry-menu").addEventListener("click", () => setScreen("menu"));
+  document.getElementById("btn-retry-level").addEventListener("click", () => startGame(currentLevel));
+  btnHudPause.addEventListener("click", togglePause);
+  document.getElementById("btn-pause-resume").addEventListener("click", togglePause);
+  document.getElementById("btn-pause-menu").addEventListener("click", () => setScreen("menu"));
 
   const ARENA_BOUNDS = {
     left: 48,
@@ -514,12 +594,18 @@
     x: LOGICAL_WIDTH / 2,
     y: 410,
     radius: 20,
+    hitboxRadius: 14,
     speed: 240,
     facing: 1,
     isMoving: false,
     walkCycle: 0,
     dustTimer: 0,
     dust: [],
+    health: 100,
+    maxHealth: 100,
+    invulnTimer: 1.5,
+    hitFlash: 0,
+    inContaminatedZone: false,
   };
 
   function resetPlayer() {
@@ -530,6 +616,10 @@
     player.walkCycle = 0;
     player.dustTimer = 0;
     player.dust = [];
+    player.health = player.maxHealth;
+    player.invulnTimer = 1.5;
+    player.hitFlash = 0;
+    player.inContaminatedZone = false;
   }
 
   const scanner = {
@@ -675,9 +765,12 @@
   let activeClues = [];
   let activeTrails = [];
   let activeVehicles = [];
+  let activeHazards = [];
   let followedTrail = null;
   let nearbyHotspot = null;
   let isInvestigating = false;
+  let isPaused = false;
+  let levelTimer = 90;
 
   const wind = {
     angle: 0,
@@ -868,6 +961,13 @@
       activeFollow: false,
     }));
     activeVehicles = (map.vehicles || []).map((v) => ({ ...v }));
+    activeHazards = (map.hazards || []).map((h) => ({ ...h }));
+    const levelMeta = LEVELS.find((l) => l.id === levelId);
+    levelTimer = levelMeta ? levelMeta.timeLimit : 120;
+    isPaused = false;
+    pauseScreenEl.classList.add("hidden");
+    btnHudPause.textContent = "Pause (P)";
+
     followedTrail = null;
     nearbyHotspot = null;
     wind.timer = 0;
@@ -929,6 +1029,14 @@
     }
     if (event.key === "Escape" && currentScreen !== "menu") {
       setScreen("menu");
+      return;
+    }
+    if (currentScreen === "playing" && event.code === "KeyP" && !event.repeat) {
+      event.preventDefault();
+      togglePause();
+      return;
+    }
+    if (isPaused) {
       return;
     }
     if (currentScreen === "playing" && event.code === "KeyE") {
@@ -1105,6 +1213,94 @@
     nearbyHotspot = closest;
   }
 
+  function updateHazardsAndCollisions(dt) {
+    if (player.invulnTimer > 0) {
+      player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+    }
+    if (player.hitFlash > 0) {
+      player.hitFlash = Math.max(0, player.hitFlash - dt);
+    }
+
+    // Move environmental hazards along predictable patrol bounds
+    for (const h of activeHazards) {
+      h.x += h.vx * dt;
+      h.y += h.vy * dt;
+
+      if (h.x <= h.minX) {
+        h.x = h.minX;
+        h.vx = Math.abs(h.vx);
+      } else if (h.x >= h.maxX) {
+        h.x = h.maxX;
+        h.vx = -Math.abs(h.vx);
+      }
+
+      if (h.y <= h.minY) {
+        h.y = h.minY;
+        h.vy = Math.abs(h.vy);
+      } else if (h.y >= h.maxY) {
+        h.y = h.maxY;
+        h.vy = -Math.abs(h.vy);
+      }
+    }
+
+    if (isInvestigating) {
+      player.inContaminatedZone = false;
+      return;
+    }
+
+    // Check contaminated zones (elliptical collision)
+    const map = LEVEL_MAPS[currentLevel] || LEVEL_MAPS[1];
+    const zones = map.contaminatedRegions || [];
+    let insideZone = false;
+    for (const z of zones) {
+      const nx = (player.x - z.x) / (z.rx + player.hitboxRadius * 0.35);
+      const ny = (player.y - z.y) / (z.ry + player.hitboxRadius * 0.35);
+      if (nx * nx + ny * ny <= 1) {
+        insideZone = true;
+        break;
+      }
+    }
+    player.inContaminatedZone = insideZone;
+
+    if (insideZone && player.invulnTimer <= 0) {
+      player.health = Math.max(0, player.health - 14 * dt);
+    }
+
+    // Check moving hazards & vehicles (burst damage + grace invulnerability + gentle knockback)
+    const triggerHit = (sourceX, sourceY, damage) => {
+      if (player.invulnTimer > 0) return;
+      player.health = Math.max(0, player.health - damage);
+      player.invulnTimer = 1.25;
+      player.hitFlash = 0.45;
+
+      const dx = player.x - sourceX;
+      const dy = player.y - sourceY;
+      const len = Math.hypot(dx, dy) || 1;
+      player.x = Math.max(ARENA_BOUNDS.left, Math.min(ARENA_BOUNDS.right, player.x + (dx / len) * 24));
+      player.y = Math.max(ARENA_BOUNDS.top, Math.min(ARENA_BOUNDS.bottom, player.y + (dy / len) * 24));
+    };
+
+    for (const h of activeHazards) {
+      const dist = Math.hypot(player.x - h.x, player.y - h.y);
+      if (dist <= player.hitboxRadius + h.radius * 0.8) {
+        triggerHit(h.x, h.y, 18);
+      }
+    }
+
+    for (const v of activeVehicles) {
+      const closestX = Math.max(v.x - 15, Math.min(player.x, v.x + 15));
+      const closestY = Math.max(v.y - 8, Math.min(player.y, v.y + 8));
+      const dist = Math.hypot(player.x - closestX, player.y - closestY);
+      if (dist <= player.hitboxRadius) {
+        triggerHit(v.x, v.y, 20);
+      }
+    }
+
+    if (player.health <= 0) {
+      triggerGameOver("safety");
+    }
+  }
+
   function update(dt) {
     elapsed += dt;
 
@@ -1122,15 +1318,21 @@
       }
     }
 
-    if (currentScreen === "playing") {
+    if (currentScreen === "playing" && !isPaused) {
       updateWind(dt);
       updateVehicles(dt);
       if (!isInvestigating) {
         updatePlayer(dt);
+        levelTimer = Math.max(0, levelTimer - dt);
+        if (levelTimer <= 0) {
+          triggerGameOver("timeout");
+          return;
+        }
       }
       updateScanner(dt);
       updateTrails();
       updateNearbyHotspot();
+      updateHazardsAndCollisions(dt);
     }
   }
 
@@ -2079,11 +2281,51 @@
     ctx.restore();
   }
 
+  function drawTimerHUD() {
+    const totalSeconds = Math.ceil(levelTimer);
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+    const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+    const isLow = totalSeconds <= 10;
+    const isWarn = totalSeconds <= 30 && !isLow;
+    const pulse = isLow ? 0.6 + 0.4 * Math.sin(elapsed * 8) : 1;
+
+    const px = LOGICAL_WIDTH - 164;
+    const py = 56;
+    const pw = 148;
+    const ph = 36;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+    ctx.strokeStyle = isLow
+      ? `rgba(248, 113, 113, ${pulse.toFixed(3)})`
+      : isWarn
+        ? "rgba(251, 191, 36, 0.75)"
+        : "rgba(148, 163, 184, 0.3)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(px, py, pw, ph, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isLow ? "#fca5a5" : isWarn ? "#fde68a" : "#e2e8f0";
+    ctx.font = "700 13px system-ui, -apple-system, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(
+      isPaused || isInvestigating ? `Time: ${formatted} (II)` : `Time: ${formatted}`,
+      px + pw / 2,
+      py + ph / 2
+    );
+    ctx.restore();
+  }
+
   function drawWindCompass() {
     if (currentLevel !== 4 && currentLevel !== 6) return;
 
-    const cx = LOGICAL_WIDTH - 92;
-    const cy = 74;
+    const cx = LOGICAL_WIDTH - 90;
+    const cy = 118;
 
     ctx.save();
     ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
@@ -2185,6 +2427,99 @@
     ctx.restore();
   }
 
+  function drawHazards() {
+    for (const h of activeHazards) {
+      const bob = Math.sin(elapsed * 4 + h.x * 0.05) * 3;
+      ctx.save();
+      ctx.translate(h.x, h.y + bob);
+
+      // Warning aura
+      ctx.fillStyle = "rgba(239, 68, 68, 0.22)";
+      ctx.beginPath();
+      ctx.arc(0, 0, h.radius + 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Swirling toxic hazard core
+      ctx.fillStyle = "rgba(249, 115, 22, 0.72)";
+      ctx.beginPath();
+      ctx.arc(-4, -2, h.radius * 0.65, 0, Math.PI * 2);
+      ctx.arc(5, 2, h.radius * 0.58, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#fca5a5";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, h.radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (h.label) {
+        ctx.fillStyle = "#fecaca";
+        ctx.font = "600 9px system-ui, -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(h.label, 0, -h.radius - 4);
+      }
+
+      ctx.restore();
+    }
+  }
+
+  function drawSafetyHUD() {
+    const px = 16;
+    const py = 100;
+    const pw = 210;
+    const ph = 38;
+    const pct = Math.round((player.health / player.maxHealth) * 100);
+    const ratio = player.health / player.maxHealth;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+    ctx.strokeStyle = player.inContaminatedZone || player.hitFlash > 0
+      ? "rgba(248, 113, 113, 0.85)"
+      : "rgba(148, 163, 184, 0.25)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(px, py, pw, ph, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = player.inContaminatedZone ? "#fca5a5" : "#e2e8f0";
+    ctx.font = "600 11px system-ui, -apple-system, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(
+      player.inContaminatedZone ? `Safety: ${pct}% (CONTAMINATED!)` : `Safety: ${pct}%`,
+      px + 12,
+      py + 12
+    );
+
+    ctx.fillStyle = "rgba(51, 65, 85, 0.9)";
+    ctx.beginPath();
+    ctx.roundRect(px + 12, py + 23, pw - 24, 7, 4);
+    ctx.fill();
+
+    if (ratio > 0) {
+      ctx.fillStyle = ratio > 0.55 ? "#10b981" : ratio > 0.25 ? "#f59e0b" : "#ef4444";
+      ctx.beginPath();
+      ctx.roundRect(px + 12, py + 23, (pw - 24) * ratio, 7, 4);
+      ctx.fill();
+    }
+
+    // Invulnerability / grace shield ring around player
+    if (player.invulnTimer > 0) {
+      const blink = 0.35 + 0.35 * Math.sin(elapsed * 18);
+      ctx.strokeStyle = player.hitFlash > 0
+        ? `rgba(248, 113, 113, ${blink.toFixed(3)})`
+        : `rgba(56, 189, 248, ${blink.toFixed(3)})`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(player.x, player.y - 6, 26, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
   function render() {
     ctx.setTransform(canvasScaleX, 0, 0, canvasScaleY, 0, 0);
     ctx.clearRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
@@ -2193,9 +2528,12 @@
       drawLevelMap(currentLevel);
       drawArenaBounds();
       drawScanner();
+      drawHazards();
       drawPlayer();
       drawScannerHUD();
       drawInvestigationProgress();
+      drawSafetyHUD();
+      drawTimerHUD();
       drawWindCompass();
       drawTutorialGuide();
 
